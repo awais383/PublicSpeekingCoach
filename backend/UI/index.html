@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OratoAI – Master Your Voice with AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --purple: #7c3aed; --purple-light: #a78bfa; --purple-dark: #5b21b6;
+      --pink: #ec4899; --blue: #3b82f6;
+      --text-dark: #1e1b4b; --text-mid: #4b5563; --text-light: #9ca3af;
+      --bg: #f8f4ff;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-dark); overflow-x: hidden; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(248,244,255,0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(124,58,237,0.08);
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; color: var(--text-dark); text-decoration: none; letter-spacing: -0.5px; }
+    .logo span { color: var(--purple); }
+    .nav-links { display: flex; align-items: center; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 10px 22px;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; transition: all 0.2s ease; border: none; font-family: inherit;
+    }
+    .btn-ghost, .btn-outline { background: transparent; border: 1.5px solid #d1d5db; color: var(--text-dark); }
+    .btn-ghost:hover, .btn-outline:hover { border-color: var(--purple); color: var(--purple); background: rgba(124,58,237,0.04); }
+    .btn-primary { background: var(--purple); color: #fff; box-shadow: 0 4px 14px rgba(124,58,237,0.35); }
+    .btn-primary:hover { background: var(--purple-dark); box-shadow: 0 6px 20px rgba(124,58,237,0.45); transform: translateY(-1px); }
+    .btn-lg { padding: 14px 32px; font-size: 1rem; border-radius: 12px; }
+
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 900px;
+      background: radial-gradient(circle, rgba(167,139,250,0.18) 0%, rgba(236,72,153,0.06) 50%, transparent 70%);
+      pointer-events: none;
+    }
+    .mic-wrap { position: relative; width: 300px; height: 300px; margin-bottom: 48px; flex-shrink: 0; }
+    .orb { position: absolute; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .orb-1 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(196,181,253,0.25) 0%, rgba(167,139,250,0.08) 60%, transparent 80%); animation: pulse 3s ease-in-out infinite; }
+    .orb-2 { width: 240px; height: 240px; background: radial-gradient(circle, rgba(167,139,250,0.35) 0%, rgba(124,58,237,0.12) 60%, transparent 80%); animation: pulse 3s ease-in-out infinite 0.4s; }
+    .orb-3 { width: 180px; height: 180px; background: radial-gradient(circle at 40% 35%, #c4b5fd 0%, #a78bfa 30%, #8b5cf6 60%, #7c3aed 100%); box-shadow: 0 8px 40px rgba(124,58,237,0.45); }
+    .mic-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 70px; height: 70px; color: #fff; }
+    @keyframes pulse {
+      0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+      50% { transform: translate(-50%,-50%) scale(1.07); opacity: 0.8; }
+    }
+    .hero-title { font-size: clamp(2.4rem,6vw,4rem); font-weight: 900; color: var(--text-dark); letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 18px; }
+    .hero-sub { font-size: 1.1rem; color: var(--text-mid); max-width: 480px; line-height: 1.65; margin-bottom: 40px; }
+    .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .stats { display: flex; justify-content: center; gap: 60px; margin-top: 64px; flex-wrap: wrap; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--purple); letter-spacing: -1px; }
+    .stat-label { font-size: 0.85rem; color: var(--text-light); margin-top: 4px; font-weight: 500; text-align: center; }
+
+    .section { padding: 100px 60px; }
+    .section-label { display: inline-block; background: rgba(124,58,237,0.1); color: var(--purple); font-size: 0.78rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 6px 14px; border-radius: 20px; margin-bottom: 16px; }
+    .section-title { font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 800; letter-spacing: -1px; color: var(--text-dark); margin-bottom: 12px; }
+    .section-sub { font-size: 1.05rem; color: var(--text-mid); max-width: 520px; line-height: 1.65; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(270px,1fr)); gap: 24px; margin-top: 56px; }
+    .feature-card { background: #fff; border: 1.5px solid rgba(124,58,237,0.1); border-radius: 20px; padding: 32px 28px; transition: all 0.25s ease; position: relative; overflow: hidden; }
+    .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--purple), var(--pink)); opacity: 0; transition: opacity 0.25s; }
+    .feature-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(124,58,237,0.12); border-color: rgba(124,58,237,0.25); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 1.5rem; }
+    .icon-purple { background: rgba(124,58,237,0.1); } .icon-pink { background: rgba(236,72,153,0.1); } .icon-blue { background: rgba(59,130,246,0.1); } .icon-green { background: rgba(16,185,129,0.1); }
+    .feature-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; color: var(--text-dark); }
+    .feature-desc { font-size: 0.9rem; color: var(--text-mid); line-height: 1.6; }
+
+    .how-bg { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%); }
+    .how-bg .section-label { background: rgba(167,139,250,0.2); color: #c4b5fd; }
+    .how-bg .section-title { color: #fff; }
+    .how-bg .section-sub { color: rgba(255,255,255,0.65); }
+    .steps { display: flex; margin-top: 60px; position: relative; flex-wrap: wrap; }
+    .steps::before { content: ''; position: absolute; top: 32px; left: 5%; right: 5%; height: 2px; background: linear-gradient(90deg, transparent, rgba(167,139,250,0.4), transparent); }
+    .step { flex: 1; min-width: 200px; text-align: center; padding: 0 20px; position: relative; z-index: 1; }
+    .step-num { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 8px 24px rgba(124,58,237,0.4); }
+    .step-title { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+    .step-desc { font-size: 0.85rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+    .cta-section { text-align: center; padding: 100px 40px; background: linear-gradient(135deg, rgba(124,58,237,0.06), rgba(236,72,153,0.04)); }
+    .cta-section .section-title { margin-bottom: 16px; }
+    .cta-section .section-sub { margin: 0 auto 40px; }
+
+    footer { background: var(--text-dark); color: rgba(255,255,255,0.5); text-align: center; padding: 32px 40px; font-size: 0.85rem; }
+    footer span { color: #a78bfa; font-weight: 600; }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .section { padding: 70px 24px; }
+      .stats { gap: 36px; }
+      .steps::before { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="logo">Orato<span>AI</span></a>
+    <div class="nav-links">
+      <a href="/login" class="btn btn-ghost">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Login
+      </a>
+     
+      <a href="/register" class="btn btn-outline">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Register
+      </a>
+      <a href="/dashboard" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="mic-wrap reveal">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="2" width="6" height="12" rx="3"/>
+        <path d="M5 10a7 7 0 0 0 14 0"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+        <line x1="8" y1="22" x2="16" y2="22"/>
+      </svg>
+    </div>
+    <h1 class="hero-title reveal">Master Your Voice with AI</h1>
+    <p class="hero-sub reveal">Transform your public speaking skills with intelligent feedback and personalized coaching powered by advanced AI.</p>
+    <div class="hero-cta reveal">
+      <a href="/register" class="btn btn-primary btn-lg">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        Get Started Free
+      </a>
+      <a href="/login" class="btn btn-outline btn-lg">Sign In</a>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><div class="stat-num">10K+</div><div class="stat-label">Speeches Analyzed</div></div>
+      <div class="stat"><div class="stat-num">94%</div><div class="stat-label">Improvement Rate</div></div>
+      <div class="stat"><div class="stat-num">3</div><div class="stat-label">AI Analysis Layers</div></div>
+      <div class="stat"><div class="stat-num">50MB</div><div class="stat-label">Max Video Size</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div class="reveal">
+        <span class="section-label">Features</span>
+        <h2 class="section-title">Everything You Need to<br/>Speak with Confidence</h2>
+        <p class="section-sub">Upload your speech video and get deep AI-powered feedback across every dimension of public speaking.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal"><div class="feature-icon icon-purple">👁️</div><div class="feature-title">Visual Analysis</div><div class="feature-desc">AI examines your body language, eye contact, gestures, and facial expressions to provide detailed visual feedback.</div></div>
+        <div class="feature-card reveal"><div class="feature-icon icon-pink">🎙️</div><div class="feature-title">Audio Analysis</div><div class="feature-desc">Analyze pace, tone, clarity, filler words, pauses, and vocal variety to perfect your delivery.</div></div>
+        <div class="feature-card reveal"><div class="feature-icon icon-blue">📝</div><div class="feature-title">Content Analysis</div><div class="feature-desc">Evaluate the structure, clarity, and persuasiveness of your speech content with actionable suggestions.</div></div>
+        <div class="feature-card reveal"><div class="feature-icon icon-green">📊</div><div class="feature-title">Overall Score</div><div class="feature-desc">Get a comprehensive performance score combining all three dimensions with personalized improvement tips.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section how-bg">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div class="reveal" style="text-align:center;">
+        <span class="section-label">How It Works</span>
+        <h2 class="section-title">From Upload to Insights<br/>in Minutes</h2>
+        <p class="section-sub" style="margin:0 auto;">Three simple steps to unlock powerful AI feedback on your public speaking performance.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><div class="step-num">1</div><div class="step-title">Upload Your Video</div><div class="step-desc">Record yourself speaking and upload the video file (up to 50MB) directly to OratoAI.</div></div>
+        <div class="step reveal"><div class="step-num">2</div><div class="step-title">AI Analysis Runs</div><div class="step-desc">Our AI engine analyzes visual cues, audio patterns, and speech content simultaneously in the background.</div></div>
+        <div class="step reveal"><div class="step-num">3</div><div class="step-title">Get Your Report</div><div class="step-desc">Receive a detailed report with scores, observations, and actionable recommendations to improve.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <span class="section-label reveal">Ready to Improve?</span>
+    <h2 class="section-title reveal">Start Your Speaking Journey Today</h2>
+    <p class="section-sub reveal">Join thousands of speakers using OratoAI to become more confident, compelling communicators.</p>
+    <div class="reveal">
+      <a href="/register" class="btn btn-primary btn-lg">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Create Free Account
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 <span>OratoAI</span> — Master Your Voice with AI. Built with FastAPI &amp; ❤️</p>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const siblings = [...e.target.parentElement.querySelectorAll('.reveal')];
+          e.target.style.transitionDelay = (siblings.indexOf(e.target) * 0.08) + 's';
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>OratoAI - Master Your Voice with AI</title>
+  <link rel="stylesheet" href="/ui/css/style.css"/>
+</head>
+<body>
+<nav class="landing-nav">
+  <div class="landing-logo">Orato<span>AI</span></div>
+  <div class="landing-nav-links">
+    <a href="/login" class="btn btn-outline btn-sm">Login</a>
+    <a href="/register" class="btn btn-outline btn-sm">Register</a>
+    <a href="/dashboard" class="btn btn-primary btn-sm">Dashboard</a>
+  </div>
+</nav>
+<section class="hero">
+  <div class="mic-orb">
+    <div class="mic-orb-r1"></div>
+    <div class="mic-orb-r2"></div>
+    <div class="mic-orb-center"><span class="mic-svg">🎙️</span></div>
+  </div>
+  <h1 class="fade-up">Master Your Voice with AI</h1>
+  <p class="fade-up s1">Transform your public speaking skills with intelligent feedback and personalized coaching — powered by advanced AI agents.</p>
+  <div class="hero-cta fade-up s2">
+    <a href="/register" class="btn btn-primary btn-lg">Get Started Free</a>
+    <a href="/login" class="btn btn-outline btn-lg">Sign In</a>
+  </div>
+  <div class="hero-chips fade-up s3">
+    <span class="hero-chip">🎤 Voice Analysis</span>
+    <span class="hero-chip">👁️ Body Language</span>
+    <span class="hero-chip">📝 Content Quality</span>
+    <span class="hero-chip">📈 Progress Tracking</span>
+    <span class="hero-chip">⚡ Instant Feedback</span>
+  </div>
+</section>
+<section style="padding:5rem 2rem;max-width:1100px;margin:0 auto;">
+  <div style="text-align:center;margin-bottom:3rem;">
+    <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--primary);margin-bottom:.6rem;">WHAT WE ANALYSE</p>
+    <h2 style="font-family:var(--font-display);font-size:2.2rem;font-weight:800;letter-spacing:-.02em;">Three Dimensions of Great Speaking</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;">
+    <div class="card card-hover fade-up s1" style="text-align:center;padding:2.5rem 2rem;">
+      <div style="width:64px;height:64px;border-radius:18px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1.25rem;">🎤</div>
+      <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;margin-bottom:.6rem;">Audio Analysis</h3>
+      <p style="color:var(--text-secondary);font-size:.875rem;line-height:1.7;">Pace, volume, clarity, tone variation and filler words decoded with Whisper AI and librosa signal processing.</p>
+    </div>
+    <div class="card card-hover fade-up s2" style="text-align:center;padding:2.5rem 2rem;">
+      <div style="width:64px;height:64px;border-radius:18px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1.25rem;">👁️</div>
+      <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;margin-bottom:.6rem;">Visual Analysis</h3>
+      <p style="color:var(--text-secondary);font-size:.875rem;line-height:1.7;">Eye contact, posture, gestures and facial expressions — computer vision analyses your body language and presence.</p>
+    </div>
+    <div class="card card-hover fade-up s3" style="text-align:center;padding:2.5rem 2rem;">
+      <div style="width:64px;height:64px;border-radius:18px;background:var(--grad-soft);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1.25rem;">📝</div>
+      <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;margin-bottom:.6rem;">Content Analysis</h3>
+      <p style="color:var(--text-secondary);font-size:.875rem;line-height:1.7;">Structure, clarity, vocabulary richness and persuasiveness — your speech content evaluated end-to-end with NLP.</p>
+    </div>
+  </div>
+</section>
+</body>
+</html> -->

@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OratoAI – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --purple: #7c3aed; --purple-dark: #5b21b6; --purple-light: #a78bfa;
+      --pink: #ec4899; --blue: #3b82f6; --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+      --text-dark: #1e1b4b; --text-mid: #4b5563; --text-light: #9ca3af;
+      --bg: #f8f4ff; --sidebar-w: 260px; --card: #fff; --border: #e8e0f7;
+    }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: linear-gradient(180deg, #1e1b4b 0%, #2d2a6e 100%);
+      display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh;
+      z-index: 50; padding: 28px 0;
+    }
+    .sidebar-logo { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; padding: 0 24px; margin-bottom: 36px; text-decoration: none; display: block; }
+    .sidebar-logo span { color: #c4b5fd; }
+    .sidebar-section { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.3); padding: 0 24px; margin: 20px 0 8px; display: block; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 11px 24px; font-size: 0.88rem; font-weight: 500; color: rgba(255,255,255,0.6); cursor: pointer; text-decoration: none; transition: all 0.18s; border-left: 3px solid transparent; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .nav-item.active { color: #fff; background: rgba(124,58,237,0.25); border-left-color: #a78bfa; }
+    .sidebar-bottom { margin-top: auto; padding: 0 16px; }
+    .user-card { display: flex; align-items: center; gap: 11px; background: rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 14px; transition: background 0.18s; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #ec4899); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; color: #fff; flex-shrink: 0; overflow: hidden; }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name  { font-size: 0.82rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-email { font-size: 0.72rem; color: rgba(255,255,255,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .logout-btn { background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; padding: 4px; transition: color 0.18s; }
+    .logout-btn:hover { color: #f87171; }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 16px 36px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+    .topbar-title { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); }
+    .badge { background: rgba(124,58,237,0.1); color: var(--purple); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    .content { padding: 32px 36px; flex: 1; }
+    .greeting { margin-bottom: 28px; }
+    .greeting h1 { font-size: 1.6rem; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; }
+    .greeting p  { font-size: 0.9rem; color: var(--text-light); margin-top: 4px; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+    .stat-card { background: var(--card); border-radius: 16px; padding: 20px 22px; border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.2s; }
+    .stat-card:hover { box-shadow: 0 6px 24px rgba(124,58,237,0.08); }
+    .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .stat-icon.purple { background: rgba(124,58,237,0.1); } .stat-icon.pink { background: rgba(236,72,153,0.1); }
+    .stat-icon.blue   { background: rgba(59,130,246,0.1);  } .stat-icon.green { background: rgba(16,185,129,0.1); }
+    .stat-val   { font-size: 1.65rem; font-weight: 800; color: var(--text-dark); letter-spacing: -1px; }
+    .stat-label { font-size: 0.78rem; color: var(--text-light); font-weight: 500; }
+
+    /* GRID */
+    .main-grid { display: grid; grid-template-columns: 1fr 340px; gap: 22px; }
+    .card { background: var(--card); border-radius: 18px; border: 1.5px solid var(--border); overflow: hidden; }
+    .card-header { padding: 20px 24px 0; }
+    .card-title  { font-size: 1rem; font-weight: 700; color: var(--text-dark); }
+    .card-sub    { font-size: 0.82rem; color: var(--text-light); margin-top: 3px; }
+    .card-body   { padding: 20px 24px 24px; }
+
+    /* DROPZONE */
+    .dropzone { border: 2px dashed #d8cff0; border-radius: 14px; padding: 40px 24px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; background: rgba(124,58,237,0.02); }
+    .dropzone:hover, .dropzone.drag { border-color: var(--purple); background: rgba(124,58,237,0.05); }
+    .dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .drop-icon  { width: 52px; height: 52px; border-radius: 14px; background: rgba(124,58,237,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .drop-title { font-size: 0.95rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+    .drop-sub   { font-size: 0.8rem; color: var(--text-light); }
+    .drop-sub span { color: var(--purple); font-weight: 600; }
+    .drop-formats { margin-top: 12px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .format-tag { background: rgba(124,58,237,0.08); color: var(--purple); font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+
+    .file-preview { display: none; align-items: center; gap: 14px; background: rgba(124,58,237,0.05); border: 1.5px solid rgba(124,58,237,0.2); border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+    .file-preview.show { display: flex; }
+    .file-icon-box { width: 42px; height: 42px; border-radius: 10px; background: rgba(124,58,237,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .file-info  { flex: 1; min-width: 0; }
+    .file-name  { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size  { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+    .file-remove { background: none; border: none; cursor: pointer; color: var(--text-light); padding: 4px; border-radius: 6px; transition: all 0.18s; }
+    .file-remove:hover { color: var(--red); background: rgba(239,68,68,0.08); }
+
+    .btn-analyze { width: 100%; padding: 13px; border: none; border-radius: 12px; margin-top: 16px; background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 4px 18px rgba(124,58,237,0.3); transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-analyze:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(124,58,237,0.4); }
+    .btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* PROGRESS */
+    .progress-wrap { display: none; margin-top: 18px; }
+    .progress-wrap.show { display: block; }
+    .progress-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .progress-label { font-size: 0.82rem; font-weight: 600; color: var(--text-mid); }
+    .progress-pct   { font-size: 0.82rem; font-weight: 700; color: var(--purple); }
+    .progress-bar   { height: 8px; background: #ede9fe; border-radius: 4px; overflow: hidden; }
+    .progress-fill  { height: 100%; background: linear-gradient(90deg, #7c3aed, #ec4899); border-radius: 4px; width: 0%; transition: width 0.4s ease; }
+    .progress-steps { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .p-step { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-light); font-weight: 500; }
+    .p-step.done   { color: var(--green);  }
+    .p-step.active { color: var(--purple); }
+    .p-dot { width: 8px; height: 8px; border-radius: 50%; background: #e5e7eb; flex-shrink: 0; }
+    .p-step.done   .p-dot { background: var(--green);  }
+    .p-step.active .p-dot { background: var(--purple); animation: blink 1s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+    /* RESULTS */
+    .results-wrap { display: none; margin-top: 20px; }
+    .results-wrap.show { display: block; }
+    .score-ring-wrap { display: flex; align-items: center; gap: 28px; background: linear-gradient(135deg, rgba(124,58,237,0.06), rgba(236,72,153,0.04)); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+    .ring-container { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
+    .ring-svg  { transform: rotate(-90deg); }
+    .ring-bg   { fill: none; stroke: #ede9fe; stroke-width: 8; }
+    .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 1.2s ease; }
+    .ring-text  { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-score { font-size: 1.5rem; font-weight: 900; color: var(--text-dark); letter-spacing: -1px; }
+    .ring-max   { font-size: 0.7rem; color: var(--text-light); }
+    .score-info h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+    .score-info p  { font-size: 0.83rem; color: var(--text-mid); line-height: 1.6; }
+
+    .sub-scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .sub-card   { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+    .sub-icon   { font-size: 1.3rem; margin-bottom: 6px; }
+    .sub-label  { font-size: 0.75rem; font-weight: 600; color: var(--text-light); margin-bottom: 6px; }
+    .sub-val    { font-size: 1.3rem; font-weight: 800; color: var(--text-dark); }
+    .sub-bar    { height: 4px; border-radius: 2px; margin-top: 8px; overflow: hidden; background: #f3f4f6; }
+    .sub-fill   { height: 100%; border-radius: 2px; transition: width 1s ease 0.3s; width: 0%; }
+
+    .analysis-section { margin-bottom: 12px; }
+    .analysis-toggle  { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #faf9ff; border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.18s; user-select: none; }
+    .analysis-toggle:hover { border-color: rgba(124,58,237,0.3); }
+    .analysis-toggle.open  { border-color: rgba(124,58,237,0.3); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .toggle-left  { display: flex; align-items: center; gap: 10px; }
+    .toggle-icon  { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .toggle-title { font-size: 0.88rem; font-weight: 700; color: var(--text-dark); }
+    .chevron      { transition: transform 0.2s; }
+    .chevron.open { transform: rotate(180deg); }
+    .analysis-body      { display: none; padding: 16px; border: 1.5px solid rgba(124,58,237,0.3); border-top: none; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; background: #fff; }
+    .analysis-body.open { display: block; }
+    .analysis-body pre  { font-family: inherit; font-size: 0.83rem; color: var(--text-mid); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+    .rec-list { display: flex; flex-direction: column; gap: 10px; }
+    .rec-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: rgba(124,58,237,0.04); border-radius: 10px; border-left: 3px solid var(--purple); }
+    .rec-num  { width: 22px; height: 22px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .rec-text { font-size: 0.83rem; color: var(--text-mid); line-height: 1.6; }
+
+    /* HISTORY */
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: #faf9ff; border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.18s; }
+    .history-item:hover { border-color: rgba(124,58,237,0.3); }
+    .history-score { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; flex-shrink: 0; }
+    .history-info  { flex: 1; min-width: 0; }
+    .history-file  { font-size: 0.82rem; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-date  { font-size: 0.72rem; color: var(--text-light); margin-top: 2px; }
+    .status-dot    { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .empty-state   { text-align: center; padding: 36px 20px; }
+    .empty-icon    { font-size: 2.2rem; margin-bottom: 10px; }
+    .empty-text    { font-size: 0.85rem; color: var(--text-light); line-height: 1.6; }
+
+    .toast { position: fixed; bottom: 28px; right: 28px; z-index: 999; padding: 13px 18px; border-radius: 12px; font-size: 0.87rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.15); transform: translateY(80px); opacity: 0; transition: all 0.35s ease; max-width: 320px; pointer-events: none; }
+    .toast.show    { transform: none; opacity: 1; }
+    .toast.success { background: #10b981; color: #fff; }
+    .toast.error   { background: #ef4444; color: #fff; }
+    .toast.info    { background: var(--purple); color: #fff; }
+
+    .spin { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .main-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px)  { .sidebar { display: none; } .main { margin-left: 0; } .content { padding: 20px 16px; } .topbar { padding: 14px 16px; } .sub-scores { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="/" class="sidebar-logo">Orato<span>AI</span></a>
+  <span class="sidebar-section">Main</span>
+  <a class="nav-item active" href="/dashboard">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item" href="/upload">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+    Analyse Speech
+  </a>
+  <a class="nav-item" href="/progress">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Progress
+  </a>
+  <span class="sidebar-section">Account</span>
+  <a class="nav-item" href="/profile">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Profile
+  </a>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-avatar" id="avatarEl">?</div>
+      <div class="user-info">
+        <div class="user-name"  id="sidebarName">Loading…</div>
+        <div class="user-email" id="sidebarEmail">–</div>
+      </div>
+      <button class="logout-btn" id="logoutBtn" title="Logout">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">Dashboard</div>
+    <span class="badge">OratoAI</span>
+  </div>
+  <div class="content">
+    <div class="greeting">
+      <h1 id="greetingText">Welcome 👋</h1>
+      <p>Upload a speech video to get your AI-powered analysis.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon purple">🎬</div><div class="stat-val" id="statSessions">0</div><div class="stat-label">Total Analyses</div></div>
+      <div class="stat-card"><div class="stat-icon pink">⭐</div><div class="stat-val"  id="statAvgScore">–</div><div class="stat-label">Avg. Score (/10)</div></div>
+      <div class="stat-card"><div class="stat-icon blue">👁️</div><div class="stat-val"  id="statVisual">–</div><div class="stat-label">Best Visual Score</div></div>
+      <div class="stat-card"><div class="stat-icon green">📊</div><div class="stat-val" id="statContent">–</div><div class="stat-label">Best Content Score</div></div>
+    </div>
+
+    <div class="main-grid">
+      <!-- LEFT: Upload + Results -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Analyze New Speech</div>
+            <div class="card-sub">Upload a video file (max 50MB) for AI analysis</div>
+          </div>
+          <div class="card-body">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="video/*"/>
+              <div class="drop-icon">
+                <svg width="24" height="24" fill="none" stroke="#7c3aed" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+              </div>
+              <div class="drop-title">Drop your video here or <span>browse</span></div>
+              <div class="drop-sub">Supports <span>MP4, MOV, AVI, WebM</span> · Max 50MB</div>
+              <div class="drop-formats"><span class="format-tag">MP4</span><span class="format-tag">MOV</span><span class="format-tag">AVI</span><span class="format-tag">WebM</span></div>
+            </div>
+
+            <div class="file-preview" id="filePreview">
+              <div class="file-icon-box">
+                <svg width="20" height="20" fill="none" stroke="#7c3aed" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              </div>
+              <div class="file-info">
+                <div class="file-name" id="fileName">–</div>
+                <div class="file-size" id="fileSize">–</div>
+              </div>
+              <button class="file-remove" id="removeFileBtn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+
+            <button class="btn-analyze" id="analyzeBtn" disabled>
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              <span id="analyzeTxt">Analyze Speech</span>
+            </button>
+
+            <div class="progress-wrap" id="progressWrap">
+              <div class="progress-header">
+                <span class="progress-label" id="progressLabel">Uploading…</span>
+                <span class="progress-pct"   id="progressPct">0%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="progress-steps">
+                <div class="p-step" id="step1"><div class="p-dot"></div>Uploading</div>
+                <div class="p-step" id="step2"><div class="p-dot"></div>Visual AI</div>
+                <div class="p-step" id="step3"><div class="p-dot"></div>Audio AI</div>
+                <div class="p-step" id="step4"><div class="p-dot"></div>Content AI</div>
+                <div class="p-step" id="step5"><div class="p-dot"></div>Report</div>
+              </div>
+            </div>
+
+            <div class="results-wrap" id="resultsWrap">
+              <div class="score-ring-wrap">
+                <div class="ring-container">
+                  <svg class="ring-svg" width="110" height="110" viewBox="0 0 110 110">
+                    <circle class="ring-bg"   cx="55" cy="55" r="45"/>
+                    <circle class="ring-fill" id="ringFill" cx="55" cy="55" r="45" stroke="url(#rg)"/>
+                    <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+                  </svg>
+                  <div class="ring-text"><div class="ring-score" id="ringScore">–</div><div class="ring-max">/10</div></div>
+                </div>
+                <div class="score-info">
+                  <h3 id="scoreGrade">–</h3>
+                  <p  id="scoreSummary">Your analysis results will appear here.</p>
+                </div>
+              </div>
+
+              <div class="sub-scores">
+                <div class="sub-card"><div class="sub-icon">👁️</div><div class="sub-label">VISUAL</div><div class="sub-val" id="visualScore">–</div><div class="sub-bar"><div class="sub-fill" id="visualFill" style="background:var(--blue)"></div></div></div>
+                <div class="sub-card"><div class="sub-icon">🎙️</div><div class="sub-label">AUDIO</div><div class="sub-val"  id="audioScore">–</div><div class="sub-bar"><div class="sub-fill" id="audioFill"  style="background:var(--pink)"></div></div></div>
+                <div class="sub-card"><div class="sub-icon">📝</div><div class="sub-label">CONTENT</div><div class="sub-val" id="contentScore">–</div><div class="sub-bar"><div class="sub-fill" id="contentFill" style="background:var(--green)"></div></div></div>
+              </div>
+
+              <div class="analysis-section">
+                <div class="analysis-toggle" id="tog1">
+                  <div class="toggle-left"><div class="toggle-icon" style="background:rgba(59,130,246,0.1)">👁️</div><span class="toggle-title">Visual Analysis</span></div>
+                  <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="analysis-body" id="bod1"><pre id="visualDetail">–</pre></div>
+              </div>
+
+              <div class="analysis-section">
+                <div class="analysis-toggle" id="tog2">
+                  <div class="toggle-left"><div class="toggle-icon" style="background:rgba(236,72,153,0.1)">🎙️</div><span class="toggle-title">Audio Analysis</span></div>
+                  <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="analysis-body" id="bod2"><pre id="audioDetail">–</pre></div>
+              </div>
+
+              <div class="analysis-section">
+                <div class="analysis-toggle" id="tog3">
+                  <div class="toggle-left"><div class="toggle-icon" style="background:rgba(16,185,129,0.1)">📝</div><span class="toggle-title">Content Analysis</span></div>
+                  <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="analysis-body" id="bod3"><pre id="contentDetail">–</pre></div>
+              </div>
+
+              <div class="analysis-section">
+                <div class="analysis-toggle" id="tog4">
+                  <div class="toggle-left"><div class="toggle-icon" style="background:rgba(124,58,237,0.1)">💡</div><span class="toggle-title">Recommendations</span></div>
+                  <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="analysis-body" id="bod4"><div class="rec-list" id="recsList"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: History + Tips -->
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Analyses</div><div class="card-sub">Your past speech sessions</div></div>
+          <div class="card-body">
+            <div class="history-list" id="historyList">
+              <div class="empty-state"><div class="empty-icon">🎙️</div><div class="empty-text">No analyses yet.<br/>Upload your first video to get started.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px;">
+          <div class="card-header"><div class="card-title">💡 Quick Tips</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;gap:10px;"><span style="font-size:1rem;flex-shrink:0">🎯</span><p style="font-size:0.8rem;color:var(--text-mid);line-height:1.6">Record in a quiet, well-lit room for best results.</p></div>
+              <div style="display:flex;gap:10px;"><span style="font-size:1rem;flex-shrink:0">📹</span><p style="font-size:0.8rem;color:var(--text-mid);line-height:1.6">Position camera at eye level and face it directly.</p></div>
+              <div style="display:flex;gap:10px;"><span style="font-size:1rem;flex-shrink:0">⏱️</span><p style="font-size:0.8rem;color:var(--text-mid);line-height:1.6">2–5 minute videos give the most detailed feedback.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Auth ─────────────────────────────────────────────────────
+  // KEY FIX: use 'access_token' and 'user' — matches login.html
+  function getToken() { return localStorage.getItem('access_token'); }
+  function getUser()  { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } }
+
+  function logout() {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  }
+
+  // Redirect if not logged in
+  if (!getToken()) { window.location.href = '/login'; }
+
+  // ── Populate sidebar ──────────────────────────────────────────
+  function populateSidebar(u) {
+    if (!u) return;
+    const name  = u.full_name || u.first_name || u.username || u.email || '?';
+    const email = u.email || '';
+    document.getElementById('sidebarName').textContent  = name;
+    document.getElementById('sidebarEmail').textContent = email;
+
+    const hr = new Date().getHours();
+    const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    const fn = u.first_name || (u.full_name || '').split(' ')[0] || '';
+    document.getElementById('greetingText').textContent = `${greet}${fn ? ', ' + fn : ''} 👋`;
+
+    const avatarEl = document.getElementById('avatarEl');
+    if (u.profile_pic_url) {
+      avatarEl.innerHTML = `<img src="${u.profile_pic_url}" alt="avatar"/>`;
+    } else {
+      avatarEl.textContent = name[0].toUpperCase();
+    }
+  }
+
+  // Init with cached user first (instant load)
+  populateSidebar(getUser());
+
+  // Then refresh from API
+  (async () => {
+    try {
+      const res = await fetch('/api/auth/me', {
+        headers: { 'Authorization': `Bearer ${getToken()}` }
+      });
+      if (res.status === 401) { logout(); return; }
+      if (!res.ok) return;
+      const u = await res.json();
+      localStorage.setItem('user', JSON.stringify(u));
+      populateSidebar(u);
+      loadHistory();
+    } catch (_) {}
+  })();
+
+  document.getElementById('logoutBtn').addEventListener('click', logout);
+
+  // ── Toast ─────────────────────────────────────────────────────
+  function toast(msg, type = 'info') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast ${type} show`;
+    setTimeout(() => el.classList.remove('show'), 3800);
+  }
+
+  // ── File handling ─────────────────────────────────────────────
+  var selectedFile = null;
+  var dropzone  = document.getElementById('dropzone');
+  var fileInput = document.getElementById('fileInput');
+
+  dropzone.addEventListener('dragover',  e => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault(); dropzone.classList.remove('drag');
+    if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+  document.getElementById('removeFileBtn').addEventListener('click', clearFile);
+  document.getElementById('analyzeBtn').addEventListener('click', startAnalysis);
+
+  function setFile(f) {
+    if (!f.type.startsWith('video/')) { toast('Please select a video file.', 'error'); return; }
+    if (f.size > 50 * 1024 * 1024)   { toast('File exceeds 50MB limit.', 'error');    return; }
+    selectedFile = f;
+    document.getElementById('fileName').textContent = f.name;
+    document.getElementById('fileSize').textContent = (f.size / (1024*1024)).toFixed(2) + ' MB';
+    document.getElementById('filePreview').classList.add('show');
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('resultsWrap').classList.remove('show');
+    document.getElementById('progressWrap').classList.remove('show');
+  }
+
+  function clearFile() {
+    selectedFile = null; fileInput.value = '';
+    document.getElementById('filePreview').classList.remove('show');
+    document.getElementById('analyzeBtn').disabled = true;
+  }
+
+  // ── Progress steps ────────────────────────────────────────────
+  const STEP_IDS  = ['step1','step2','step3','step4','step5'];
+  const STEP_LBLS = ['Uploading video…','Running visual analysis…','Analyzing audio…','Processing content…','Generating report…'];
+  const STEP_PCTS = [15, 35, 55, 75, 90];
+  var fakeTimer = null, pollInterval = null;
+
+  function setStep(i) {
+    STEP_IDS.forEach((s, j) => {
+      const el = document.getElementById(s);
+      el.className = 'p-step' + (j < i ? ' done' : j === i ? ' active' : '');
+    });
+    document.getElementById('progressFill').style.width    = STEP_PCTS[i] + '%';
+    document.getElementById('progressPct').textContent     = STEP_PCTS[i] + '%';
+    document.getElementById('progressLabel').textContent   = STEP_LBLS[i];
+  }
+
+  function startFake() {
+    let s = 0; setStep(0);
+    fakeTimer = setInterval(() => {
+      if (s < STEP_IDS.length - 1) { s++; setStep(s); }
+      else clearInterval(fakeTimer);
+    }, 5000);
+  }
+
+  // ── Analysis ──────────────────────────────────────────────────
+  async function startAnalysis() {
+    if (!selectedFile) return;
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    document.getElementById('analyzeTxt').innerHTML = '<div class="spin"></div> Uploading…';
+    document.getElementById('progressWrap').classList.add('show');
+    document.getElementById('resultsWrap').classList.remove('show');
+    startFake();
+
+    const form = new FormData();
+    form.append('file', selectedFile);
+
+    try {
+      const res = await fetch('/api/analysis/analyze', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${getToken()}` },
+        body: form
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Upload failed'); }
+      const data = await res.json();
+      document.getElementById('analyzeTxt').innerHTML = '<div class="spin"></div> Analyzing…';
+      toast('Uploaded! AI is analyzing your speech…', 'info');
+      pollResults(data.session_id);
+    } catch (err) {
+      clearInterval(fakeTimer);
+      toast(err.message, 'error');
+      resetBtn();
+    }
+  }
+
+  function pollResults(sid) {
+    if (pollInterval) clearInterval(pollInterval);
+    pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/analysis/results/${sid}`, {
+          headers: { 'Authorization': `Bearer ${getToken()}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === 'completed' && data.results) {
+          clearInterval(pollInterval); clearInterval(fakeTimer);
+          showResults(data.results);
+        } else if (data.status === 'error') {
+          clearInterval(pollInterval); clearInterval(fakeTimer);
+          toast(data.error || 'Analysis failed.', 'error');
+          resetBtn();
+        }
+      } catch (_) {}
+    }, 3000);
+  }
+
+  function resetBtn() {
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = false;
+    document.getElementById('analyzeTxt').innerHTML = `
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
+      </svg> Analyze Speech`;
+    document.getElementById('progressWrap').classList.remove('show');
+  }
+
+  // ── Show results ──────────────────────────────────────────────
+  function showResults(r) {
+    clearInterval(fakeTimer);
+    document.getElementById('progressFill').style.width   = '100%';
+    document.getElementById('progressPct').textContent    = '100%';
+    document.getElementById('progressLabel').textContent  = 'Complete!';
+    STEP_IDS.forEach(s => document.getElementById(s).className = 'p-step done');
+
+    setTimeout(() => {
+      document.getElementById('progressWrap').classList.remove('show');
+      document.getElementById('resultsWrap').classList.add('show');
+
+      const score = Math.round((r.overall_score || 0) * 10) / 10;
+      document.getElementById('ringScore').textContent = score;
+      document.getElementById('ringFill').style.strokeDashoffset = 283 - (283 * score / 10);
+      document.getElementById('scoreGrade').textContent =
+        score >= 8.5 ? '🏆 Excellent' :
+        score >= 7   ? '👍 Good'      :
+        score >= 5.5 ? '📈 Developing': '🔧 Needs Work';
+      document.getElementById('scoreSummary').textContent = r.summary || 'Analysis complete.';
+
+      const vs = Math.round((r.visual_analysis?.score  || 0) * 10) / 10;
+      const as = Math.round((r.audio_analysis?.score   || 0) * 10) / 10;
+      const cs = Math.round((r.content_analysis?.score || 0) * 10) / 10;
+      document.getElementById('visualScore').textContent  = vs;
+      document.getElementById('audioScore').textContent   = as;
+      document.getElementById('contentScore').textContent = cs;
+      setTimeout(() => {
+        document.getElementById('visualFill').style.width  = (vs * 10) + '%';
+        document.getElementById('audioFill').style.width   = (as * 10) + '%';
+        document.getElementById('contentFill').style.width = (cs * 10) + '%';
+      }, 150);
+
+      document.getElementById('visualDetail').textContent  = fmtAnalysis(r.visual_analysis);
+      document.getElementById('audioDetail').textContent   = fmtAnalysis(r.audio_analysis);
+      document.getElementById('contentDetail').textContent = fmtAnalysis(r.content_analysis);
+
+      const recs = r.recommendations || [];
+      const arr  = Array.isArray(recs) ? recs : (typeof recs === 'string' ? [recs] : []);
+      document.getElementById('recsList').innerHTML = arr.length
+        ? arr.map((rec,i) => `<div class="rec-item"><div class="rec-num">${i+1}</div><div class="rec-text">${rec}</div></div>`).join('')
+        : '<p style="font-size:0.83rem;color:var(--text-light)">No recommendations.</p>';
+
+      toast('Analysis complete! 🎉', 'success');
+      resetBtn();
+      addToHistory(selectedFile?.name || 'speech.mp4', score);
+      updateStats(score, vs, cs);
+    }, 700);
+  }
+
+  function fmtAnalysis(obj) {
+    if (!obj) return 'No data available.';
+    if (typeof obj === 'string') return obj;
+    return Object.entries(obj).filter(([k]) => k !== 'score')
+      .map(([k,v]) => `${k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}:\n${typeof v==='object'?JSON.stringify(v,null,2):v}`)
+      .join('\n\n');
+  }
+
+  // ── History ───────────────────────────────────────────────────
+  const localSessions = [];
+
+  function renderHistory(sessions) {
+    const list = document.getElementById('historyList');
+    if (!sessions.length) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-icon">🎙️</div><div class="empty-text">No analyses yet.<br/>Upload your first video to get started.</div></div>';
+      return;
+    }
+    list.innerHTML = sessions.map(s => {
+      const score = typeof s.score === 'number' ? s.score : '–';
+      const c = (typeof score === 'number') ? (score >= 7.5 ? 'var(--green)' : score >= 5.5 ? 'var(--yellow)' : 'var(--red)') : 'var(--text-light)';
+      const name = s.session_name || s.name || 'speech.mp4';
+      const date = s.created_at ? new Date(s.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+      return `<div class="history-item">
+        <div class="history-score" style="background:${c}18;color:${c}">${score}</div>
+        <div class="history-info"><div class="history-file">${name}</div><div class="history-date">${date}</div></div>
+        <div class="status-dot" style="background:var(--green)"></div>
+      </div>`;
+    }).join('');
+  }
+
+  async function loadHistory() {
+    try {
+      const res = await fetch('/api/sessions/history', {
+        headers: { 'Authorization': `Bearer ${getToken()}` }
+      });
+      if (!res.ok) return;
+      const sessions = await res.json();
+      renderHistory(sessions);
+      // Update stats from history
+      if (sessions.length) {
+        const scores  = sessions.filter(s => s.score != null).map(s => s.score);
+        const visuals  = sessions.filter(s => s.metrics?.visual_score != null).map(s => s.metrics.visual_score);
+        const contents = sessions.filter(s => s.metrics?.content_score != null).map(s => s.metrics.content_score);
+        document.getElementById('statSessions').textContent = sessions.length;
+        if (scores.length)   document.getElementById('statAvgScore').textContent = (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1);
+        if (visuals.length)  document.getElementById('statVisual').textContent   = Math.max(...visuals).toFixed(1);
+        if (contents.length) document.getElementById('statContent').textContent  = Math.max(...contents).toFixed(1);
+      }
+    } catch (_) {}
+  }
+
+  function addToHistory(name, score) {
+    localSessions.unshift({ name, score, created_at: new Date().toISOString() });
+    renderHistory(localSessions);
+  }
+
+  const allStats = { scores: [], visual: [], content: [] };
+  function updateStats(score, visual, content) {
+    allStats.scores.push(score); allStats.visual.push(visual); allStats.content.push(content);
+    document.getElementById('statSessions').textContent = allStats.scores.length;
+    document.getElementById('statAvgScore').textContent = (allStats.scores.reduce((a,b)=>a+b,0)/allStats.scores.length).toFixed(1);
+    document.getElementById('statVisual').textContent   = Math.max(...allStats.visual).toFixed(1);
+    document.getElementById('statContent').textContent  = Math.max(...allStats.content).toFixed(1);
+  }
+
+  // ── Toggles ───────────────────────────────────────────────────
+  [['tog1','bod1'],['tog2','bod2'],['tog3','bod3'],['tog4','bod4']].forEach(([tid, bid]) => {
+    document.getElementById(tid).addEventListener('click', function() {
+      const body    = document.getElementById(bid);
+      const chevron = this.querySelector('.chevron');
+      const open    = body.classList.contains('open');
+      body.classList.toggle('open', !open);
+      this.classList.toggle('open', !open);
+      chevron.classList.toggle('open', !open);
+    });
+  });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OratoAI – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --purple: #7c3aed; --purple-dark: #5b21b6; --purple-light: #a78bfa;
+      --pink: #ec4899; --blue: #3b82f6; --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+      --text-dark: #1e1b4b; --text-mid: #4b5563; --text-light: #9ca3af;
+      --bg: #f8f4ff; --sidebar-w: 260px; --card: #fff; --border: #e8e0f7;
+    }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: linear-gradient(180deg, #1e1b4b 0%, #2d2a6e 100%);
+      display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh;
+      z-index: 50; padding: 28px 0;
+    }
+    .sidebar-logo { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; padding: 0 24px; margin-bottom: 36px; text-decoration: none; }
+    .sidebar-logo span { color: #c4b5fd; }
+    .sidebar-section { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.3); padding: 0 24px; margin: 20px 0 8px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 11px 24px; font-size: 0.88rem; font-weight: 500; color: rgba(255,255,255,0.6); cursor: pointer; text-decoration: none; transition: all 0.18s; border-left: 3px solid transparent; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .nav-item.active { color: #fff; background: rgba(124,58,237,0.25); border-left-color: #a78bfa; }
+    .sidebar-bottom { margin-top: auto; padding: 0 16px; }
+    .user-card { display: flex; align-items: center; gap: 11px; background: rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: background 0.18s; }
+    .user-card:hover { background: rgba(255,255,255,0.12); }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #ec4899); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 0.82rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-email { font-size: 0.72rem; color: rgba(255,255,255,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .logout-btn { background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; padding: 0; transition: color 0.18s; }
+    .logout-btn:hover { color: #f87171; }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 16px 36px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+    .topbar-title { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); }
+    .badge { background: rgba(124,58,237,0.1); color: var(--purple); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    .content { padding: 32px 36px; flex: 1; }
+    .greeting { margin-bottom: 28px; }
+    .greeting h1 { font-size: 1.6rem; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; }
+    .greeting p { font-size: 0.9rem; color: var(--text-light); margin-top: 4px; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+    .stat-card { background: var(--card); border-radius: 16px; padding: 20px 22px; border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.2s; }
+    .stat-card:hover { box-shadow: 0 6px 24px rgba(124,58,237,0.08); }
+    .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .stat-icon.purple { background: rgba(124,58,237,0.1); } .stat-icon.pink { background: rgba(236,72,153,0.1); } .stat-icon.blue { background: rgba(59,130,246,0.1); } .stat-icon.green { background: rgba(16,185,129,0.1); }
+    .stat-val { font-size: 1.65rem; font-weight: 800; color: var(--text-dark); letter-spacing: -1px; }
+    .stat-label { font-size: 0.78rem; color: var(--text-light); font-weight: 500; }
+
+    /* GRID */
+    .main-grid { display: grid; grid-template-columns: 1fr 340px; gap: 22px; }
+    .card { background: var(--card); border-radius: 18px; border: 1.5px solid var(--border); overflow: hidden; }
+    .card-header { padding: 20px 24px 0; }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text-dark); }
+    .card-sub { font-size: 0.82rem; color: var(--text-light); margin-top: 3px; }
+    .card-body { padding: 20px 24px 24px; }
+
+    /* DROPZONE */
+    .dropzone { border: 2px dashed #d8cff0; border-radius: 14px; padding: 40px 24px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; background: rgba(124,58,237,0.02); }
+    .dropzone:hover, .dropzone.drag { border-color: var(--purple); background: rgba(124,58,237,0.05); }
+    .dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .drop-icon { width: 52px; height: 52px; border-radius: 14px; background: rgba(124,58,237,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .drop-title { font-size: 0.95rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+    .drop-sub { font-size: 0.8rem; color: var(--text-light); }
+    .drop-sub span { color: var(--purple); font-weight: 600; }
+    .drop-formats { margin-top: 12px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .format-tag { background: rgba(124,58,237,0.08); color: var(--purple); font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+
+    .file-preview { display: none; align-items: center; gap: 14px; background: rgba(124,58,237,0.05); border: 1.5px solid rgba(124,58,237,0.2); border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+    .file-preview.show { display: flex; }
+    .file-icon-box { width: 42px; height: 42px; border-radius: 10px; background: rgba(124,58,237,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+    .file-remove { background: none; border: none; cursor: pointer; color: var(--text-light); padding: 4px; border-radius: 6px; transition: all 0.18s; }
+    .file-remove:hover { color: var(--red); background: rgba(239,68,68,0.08); }
+
+    .btn-analyze { width: 100%; padding: 13px; border: none; border-radius: 12px; margin-top: 16px; background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 4px 18px rgba(124,58,237,0.3); transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-analyze:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(124,58,237,0.4); }
+    .btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* PROGRESS */
+    .progress-wrap { display: none; margin-top: 18px; }
+    .progress-wrap.show { display: block; }
+    .progress-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .progress-label { font-size: 0.82rem; font-weight: 600; color: var(--text-mid); }
+    .progress-pct { font-size: 0.82rem; font-weight: 700; color: var(--purple); }
+    .progress-bar { height: 8px; background: #ede9fe; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #ec4899); border-radius: 4px; width: 0%; transition: width 0.4s ease; }
+    .progress-steps { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .p-step { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-light); font-weight: 500; }
+    .p-step.done { color: var(--green); } .p-step.active { color: var(--purple); }
+    .p-dot { width: 8px; height: 8px; border-radius: 50%; background: #e5e7eb; flex-shrink: 0; }
+    .p-step.done .p-dot { background: var(--green); }
+    .p-step.active .p-dot { background: var(--purple); animation: blink 1s ease-in-out infinite; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* RESULTS */
+    .results-wrap { display: none; margin-top: 20px; }
+    .results-wrap.show { display: block; }
+    .score-ring-wrap { display: flex; align-items: center; gap: 28px; background: linear-gradient(135deg, rgba(124,58,237,0.06), rgba(236,72,153,0.04)); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+    .ring-container { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
+    .ring-svg { transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: #ede9fe; stroke-width: 8; }
+    .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 1.2s ease; }
+    .ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-score { font-size: 1.5rem; font-weight: 900; color: var(--text-dark); letter-spacing: -1px; }
+    .ring-max { font-size: 0.7rem; color: var(--text-light); }
+    .score-info h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+    .score-info p { font-size: 0.83rem; color: var(--text-mid); line-height: 1.6; }
+
+    .sub-scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .sub-card { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+    .sub-icon { font-size: 1.3rem; margin-bottom: 6px; }
+    .sub-label { font-size: 0.75rem; font-weight: 600; color: var(--text-light); margin-bottom: 6px; }
+    .sub-val { font-size: 1.3rem; font-weight: 800; color: var(--text-dark); }
+    .sub-bar { height: 4px; border-radius: 2px; margin-top: 8px; overflow: hidden; background: #f3f4f6; }
+    .sub-fill { height: 100%; border-radius: 2px; transition: width 1s ease 0.3s; width: 0%; }
+
+    .analysis-section { margin-bottom: 12px; }
+    .analysis-toggle { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #faf9ff; border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.18s; user-select: none; }
+    .analysis-toggle:hover { border-color: rgba(124,58,237,0.3); }
+    .analysis-toggle.open { border-color: rgba(124,58,237,0.3); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .toggle-left { display: flex; align-items: center; gap: 10px; }
+    .toggle-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .toggle-title { font-size: 0.88rem; font-weight: 700; color: var(--text-dark); }
+    .chevron { transition: transform 0.2s; }
+    .chevron.open { transform: rotate(180deg); }
+    .analysis-body { display: none; padding: 16px; border: 1.5px solid rgba(124,58,237,0.3); border-top: none; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; background: #fff; }
+    .analysis-body.open { display: block; }
+    .analysis-body pre { font-family: inherit; font-size: 0.83rem; color: var(--text-mid); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+    .rec-list { display: flex; flex-direction: column; gap: 10px; }
+    .rec-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: rgba(124,58,237,0.04); border-radius: 10px; border-left: 3px solid var(--purple); }
+    .rec-num { width: 22px; height: 22px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .rec-text { font-size: 0.83rem; color: var(--text-mid); line-height: 1.6; }
+
+    /* HISTORY */
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+    .history-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: #faf9ff; border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.18s; }
+    .history-item:hover { border-color: rgba(124,58,237,0.3); }
+    .history-score { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; flex-shrink: 0; }
+    .history-info { flex: 1; min-width: 0; }
+    .history-file { font-size: 0.82rem; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-date { font-size: 0.72rem; color: var(--text-light); margin-top: 2px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .empty-state { text-align: center; padding: 36px 20px; }
+    .empty-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .empty-text { font-size: 0.85rem; color: var(--text-light); line-height: 1.6; }
+
+    .toast { position: fixed; bottom: 28px; right: 28px; z-index: 999; padding: 13px 18px; border-radius: 12px; font-size: 0.87rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.15); transform: translateY(80px); opacity: 0; transition: all 0.35s ease; max-width: 320px; }
+    .toast.show { transform: none; opacity: 1; }
+    .toast.success { background: #10b981; color: #fff; } .toast.error { background: #ef4444; color: #fff; } .toast.info { background: var(--purple); color: #fff; }
+    .spin { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .main-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .sidebar { display: none; } .main { margin-left: 0; } .content { padding: 20px 16px; } .topbar { padding: 14px 16px; } .sub-scores { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="/" class="sidebar-logo">Orato<span>AI</span></a>
+  <span class="sidebar-section">Main</span>
+  <a class="nav-item active" href="/dashboard">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item" href="/progress">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Progress
+  </a>
+  <span class="sidebar-section">Account</span>
+  <a class="nav-item" href="/profile">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Profile
+  </a>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-avatar" id="avatarInitial">?</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarName">Loading…</div>
+        <div class="user-email" id="sidebarEmail">–</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">Dashboard</div>
+    <span class="badge">OratoAI</span>
+  </div>
+  <div class="content">
+    <div class="greeting">
+      <h1 id="greetingText">Welcome 👋</h1>
+      <p>Upload a speech video to get your AI-powered analysis.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon purple">🎬</div><div class="stat-val" id="statSessions">0</div><div class="stat-label">Total Analyses</div></div>
+      <div class="stat-card"><div class="stat-icon pink">⭐</div><div class="stat-val" id="statAvgScore">–</div><div class="stat-label">Avg. Score (/10)</div></div>
+      <div class="stat-card"><div class="stat-icon blue">👁️</div><div class="stat-val" id="statVisual">–</div><div class="stat-label">Best Visual Score</div></div>
+      <div class="stat-card"><div class="stat-icon green">📊</div><div class="stat-val" id="statContent">–</div><div class="stat-label">Best Content Score</div></div>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Analyze New Speech</div>
+            <div class="card-sub">Upload a video file (max 50MB) for AI analysis</div>
+          </div>
+          <div class="card-body">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="video/*"/>
+              <div class="drop-icon">
+                <svg width="24" height="24" fill="none" stroke="#7c3aed" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+              </div>
+              <div class="drop-title">Drop your video here or <span style="color:var(--purple)">browse</span></div>
+              <div class="drop-sub">Supports <span>MP4, MOV, AVI, WebM</span> · Max 50MB</div>
+              <div class="drop-formats"><span class="format-tag">MP4</span><span class="format-tag">MOV</span><span class="format-tag">AVI</span><span class="format-tag">WebM</span></div>
+            </div>
+
+            <div class="file-preview" id="filePreview">
+              <div class="file-icon-box">
+                <svg width="20" height="20" fill="none" stroke="#7c3aed" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              </div>
+              <div class="file-info">
+                <div class="file-name" id="fileName">–</div>
+                <div class="file-size" id="fileSize">–</div>
+              </div>
+              <button class="file-remove" onclick="clearFile()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+
+            <button class="btn-analyze" id="analyzeBtn" onclick="startAnalysis()" disabled>
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+              <span id="analyzeTxt">Analyze Speech</span>
+            </button>
+
+            <div class="progress-wrap" id="progressWrap">
+              <div class="progress-header">
+                <span class="progress-label" id="progressLabel">Uploading…</span>
+                <span class="progress-pct" id="progressPct">0%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+              <div class="progress-steps">
+                <div class="p-step" id="step1"><div class="p-dot"></div>Uploading</div>
+                <div class="p-step" id="step2"><div class="p-dot"></div>Visual AI</div>
+                <div class="p-step" id="step3"><div class="p-dot"></div>Audio AI</div>
+                <div class="p-step" id="step4"><div class="p-dot"></div>Content AI</div>
+                <div class="p-step" id="step5"><div class="p-dot"></div>Report</div>
+              </div>
+            </div>
+
+            <div class="results-wrap" id="resultsWrap">
+              <div class="score-ring-wrap">
+                <div class="ring-container">
+                  <svg class="ring-svg" width="110" height="110" viewBox="0 0 110 110">
+                    <circle class="ring-bg" cx="55" cy="55" r="45"/>
+                    <circle class="ring-fill" id="ringFill" cx="55" cy="55" r="45" stroke="url(#rg)"/>
+                    <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+                  </svg>
+                  <!-- FIX 1: Changed /100 to /10 -->
+                  <div class="ring-text"><div class="ring-score" id="ringScore">–</div><div class="ring-max">/10</div></div>
+                </div>
+                <div class="score-info">
+                  <h3 id="scoreGrade">–</h3>
+                  <p id="scoreSummary">Your analysis results will appear here.</p>
+                </div>
+              </div>
+
+              <div class="sub-scores">
+                <div class="sub-card"><div class="sub-icon">👁️</div><div class="sub-label">VISUAL</div><div class="sub-val" id="visualScore">–</div><div class="sub-bar"><div class="sub-fill" id="visualFill" style="background:var(--blue)"></div></div></div>
+                <div class="sub-card"><div class="sub-icon">🎙️</div><div class="sub-label">AUDIO</div><div class="sub-val" id="audioScore">–</div><div class="sub-bar"><div class="sub-fill" id="audioFill" style="background:var(--pink)"></div></div></div>
+                <div class="sub-card"><div class="sub-icon">📝</div><div class="sub-label">CONTENT</div><div class="sub-val" id="contentScore">–</div><div class="sub-bar"><div class="sub-fill" id="contentFill" style="background:var(--green)"></div></div></div>
+              </div>
+
+              <div class="analysis-section">
+                <div class="analysis-toggle" onclick="toggleSection(this)">
+                  <div class="toggle-left"><div class="toggle-icon" style="background:rgba(59,130,246,0.1)">👁️</div><span class="toggle-title">Visual Analysis</span></div>
+                  <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="analysis-body"><pre id="visualDetail">–</pre></div>
+              </div>
+
+              <div class="analysis-section">
+                <div class="analysis-toggle" onclick="toggleSection(this)">
+                  <div class="toggle-left"><div class="toggle-icon" style="background:rgba(236,72,153,0.1)">🎙️</div><span class="toggle-title">Audio Analysis</span></div>
+                  <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="analysis-body"><pre id="audioDetail">–</pre></div>
+              </div>
+
+              <div class="analysis-section">
+                <div class="analysis-toggle" onclick="toggleSection(this)">
+                  <div class="toggle-left"><div class="toggle-icon" style="background:rgba(16,185,129,0.1)">📝</div><span class="toggle-title">Content Analysis</span></div>
+                  <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="analysis-body"><pre id="contentDetail">–</pre></div>
+              </div>
+
+              <div class="analysis-section">
+                <div class="analysis-toggle" onclick="toggleSection(this)">
+                  <div class="toggle-left"><div class="toggle-icon" style="background:rgba(124,58,237,0.1)">💡</div><span class="toggle-title">Recommendations</span></div>
+                  <svg class="chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="analysis-body"><div class="rec-list" id="recsList"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Analyses</div><div class="card-sub">Your past speech sessions</div></div>
+          <div class="card-body">
+            <div class="history-list" id="historyList">
+              <div class="empty-state"><div class="empty-icon">🎙️</div><div class="empty-text">No analyses yet.<br/>Upload your first video to get started.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px;">
+          <div class="card-header"><div class="card-title">💡 Quick Tips</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;gap:10px;"><span style="font-size:1rem;flex-shrink:0">🎯</span><p style="font-size:0.8rem;color:var(--text-mid);line-height:1.6">Record in a quiet, well-lit room for best results.</p></div>
+              <div style="display:flex;gap:10px;"><span style="font-size:1rem;flex-shrink:0">📹</span><p style="font-size:0.8rem;color:var(--text-mid);line-height:1.6">Position camera at eye level and face it directly.</p></div>
+              <div style="display:flex;gap:10px;"><span style="font-size:1rem;flex-shrink:0">⏱️</span><p style="font-size:0.8rem;color:var(--text-mid);line-height:1.6">2–5 minute videos give the most detailed feedback.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const TOKEN = localStorage.getItem('orato_token');
+  const USER  = JSON.parse(localStorage.getItem('orato_user') || '{}');
+
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const firstName = (USER.name || '').split(' ')[0];
+  document.getElementById('greetingText').textContent = `${greet}${firstName ? ', ' + firstName : ''} 👋`;
+
+  document.getElementById('sidebarName').textContent  = USER.name  || USER.email || '–';
+  document.getElementById('sidebarEmail').textContent = USER.email || '–';
+  document.getElementById('avatarInitial').textContent = (USER.name || USER.email || '?')[0].toUpperCase();
+
+  function toast(msg, type = 'info') {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.className = `toast ${type} show`;
+    setTimeout(() => el.classList.remove('show'), 3800);
+  }
+
+  let selectedFile = null;
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('drag'); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+
+  function setFile(f) {
+    if (!f.type.startsWith('video/')) { toast('Please select a video file.', 'error'); return; }
+    if (f.size > 50 * 1024 * 1024) { toast('File exceeds 50MB limit.', 'error'); return; }
+    selectedFile = f;
+    document.getElementById('fileName').textContent = f.name;
+    document.getElementById('fileSize').textContent = (f.size / (1024*1024)).toFixed(2) + ' MB';
+    document.getElementById('filePreview').classList.add('show');
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('resultsWrap').classList.remove('show');
+    document.getElementById('progressWrap').classList.remove('show');
+  }
+
+  function clearFile() {
+    selectedFile = null; fileInput.value = '';
+    document.getElementById('filePreview').classList.remove('show');
+    document.getElementById('analyzeBtn').disabled = true;
+  }
+
+  const STEPS = ['step1','step2','step3','step4','step5'];
+  const LABELS = ['Uploading video…','Running visual analysis…','Analyzing audio…','Processing content…','Generating report…'];
+  const PCTS   = [15, 35, 55, 75, 90];
+  let fakeTimer = null, pollInterval = null;
+
+  function setStep(i) {
+    STEPS.forEach((s,j) => { document.getElementById(s).className = 'p-step' + (j<i?' done':j===i?' active':''); });
+    document.getElementById('progressFill').style.width = PCTS[i] + '%';
+    document.getElementById('progressPct').textContent  = PCTS[i] + '%';
+    document.getElementById('progressLabel').textContent = LABELS[i];
+  }
+
+  function startFake() {
+    let s = 0; setStep(0);
+    fakeTimer = setInterval(() => { if (s < STEPS.length-1) { s++; setStep(s); } else clearInterval(fakeTimer); }, 5000);
+  }
+
+  async function startAnalysis() {
+    if (!selectedFile) return;
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    document.getElementById('analyzeTxt').innerHTML = '<div class="spin"></div> Uploading…';
+    document.getElementById('progressWrap').classList.add('show');
+    document.getElementById('resultsWrap').classList.remove('show');
+    startFake();
+
+    const form = new FormData();
+    form.append('file', selectedFile);
+
+    try {
+      const res = await fetch('/api/analysis/analyze', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${TOKEN}` },
+        body: form
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Upload failed'); }
+      const data = await res.json();
+      document.getElementById('analyzeTxt').innerHTML = '<div class="spin"></div> Analyzing…';
+      toast('Uploaded! AI is analyzing your speech…', 'info');
+      pollResults(data.session_id);
+    } catch(err) {
+      clearInterval(fakeTimer);
+      toast(err.message, 'error');
+      resetBtn();
+    }
+  }
+
+  function pollResults(sid) {
+    if (pollInterval) clearInterval(pollInterval);
+    pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/analysis/results/${sid}`, { headers: { 'Authorization': `Bearer ${TOKEN}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === 'completed' && data.results) { clearInterval(pollInterval); clearInterval(fakeTimer); showResults(data.results); }
+        else if (data.status === 'error') { clearInterval(pollInterval); clearInterval(fakeTimer); toast(data.error || 'Analysis failed.', 'error'); resetBtn(); }
+      } catch(_) {}
+    }, 3000);
+  }
+
+  function resetBtn() {
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('analyzeTxt').innerHTML = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg> Analyze Speech`;
+    document.getElementById('progressWrap').classList.remove('show');
+  }
+
+  function showResults(r) {
+    clearInterval(fakeTimer);
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressPct').textContent = '100%';
+    document.getElementById('progressLabel').textContent = 'Complete!';
+    STEPS.forEach(s => document.getElementById(s).className = 'p-step done');
+
+    setTimeout(() => {
+      document.getElementById('progressWrap').classList.remove('show');
+      document.getElementById('resultsWrap').classList.add('show');
+
+      // FIX 2: score is now out of 10, keep one decimal
+      const score = Math.round((r.overall_score || 0) * 10) / 10;
+      document.getElementById('ringScore').textContent = score;
+
+      // FIX 3: ring fill uses score/10 scale (not /100)
+      document.getElementById('ringFill').style.strokeDashoffset = 283 - (283 * score / 10);
+
+      // FIX 4: grade thresholds rescaled to /10
+      document.getElementById('scoreGrade').textContent =
+        score >= 8.5 ? '🏆 Excellent' :
+        score >= 7   ? '👍 Good' :
+        score >= 5.5 ? '📈 Developing' : '🔧 Needs Work';
+
+      document.getElementById('scoreSummary').textContent = r.summary || 'Analysis complete.';
+
+      // Sub-scores are out of 10
+      const vs = Math.round((r.visual_analysis?.score  || 0) * 10) / 10;
+      const as = Math.round((r.audio_analysis?.score   || 0) * 10) / 10;
+      const cs = Math.round((r.content_analysis?.score || 0) * 10) / 10;
+      document.getElementById('visualScore').textContent  = vs;
+      document.getElementById('audioScore').textContent   = as;
+      document.getElementById('contentScore').textContent = cs;
+
+      // FIX 5: multiply by 10 to convert /10 score to % width for progress bars
+      setTimeout(() => {
+        document.getElementById('visualFill').style.width  = (vs * 10) + '%';
+        document.getElementById('audioFill').style.width   = (as * 10) + '%';
+        document.getElementById('contentFill').style.width = (cs * 10) + '%';
+      }, 150);
+
+      document.getElementById('visualDetail').textContent  = fmtAnalysis(r.visual_analysis);
+      document.getElementById('audioDetail').textContent   = fmtAnalysis(r.audio_analysis);
+      document.getElementById('contentDetail').textContent = fmtAnalysis(r.content_analysis);
+
+      const recs = r.recommendations || [];
+      const rl = document.getElementById('recsList');
+      const arr = Array.isArray(recs) ? recs : typeof recs === 'string' ? [recs] : [];
+      rl.innerHTML = arr.length
+        ? arr.map((rec,i) => `<div class="rec-item"><div class="rec-num">${i+1}</div><div class="rec-text">${rec}</div></div>`).join('')
+        : '<p style="font-size:0.83rem;color:var(--text-light)">No recommendations.</p>';
+
+      toast('Analysis complete! 🎉', 'success');
+      resetBtn();
+      addHistory(selectedFile?.name || 'speech.mp4', score);
+      updateStats(score, vs, cs);
+    }, 700);
+  }
+
+  function fmtAnalysis(obj) {
+    if (!obj) return 'No data available.';
+    if (typeof obj === 'string') return obj;
+    return Object.entries(obj).filter(([k]) => k !== 'score')
+      .map(([k,v]) => `${k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}:\n${typeof v==='object'?JSON.stringify(v,null,2):v}`)
+      .join('\n\n');
+  }
+
+  // History — FIX 6: thresholds rescaled to /10
+  const sessions = [];
+  function addHistory(name, score) {
+    sessions.unshift({ name, score, date: new Date() });
+    const list = document.getElementById('historyList');
+    list.innerHTML = sessions.map(s => {
+      const c = s.score >= 7.5 ? 'var(--green)' : s.score >= 5.5 ? 'var(--yellow)' : 'var(--red)';
+      const d = s.date.toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      return `<div class="history-item"><div class="history-score" style="background:${c}18;color:${c}">${s.score}</div><div class="history-info"><div class="history-file">${s.name}</div><div class="history-date">${d}</div></div><div class="status-dot" style="background:var(--green)"></div></div>`;
+    }).join('');
+  }
+
+  const all = { scores:[], visual:[], content:[] };
+  function updateStats(score, visual, content) {
+    all.scores.push(score); all.visual.push(visual); all.content.push(content);
+    document.getElementById('statSessions').textContent = all.scores.length;
+    document.getElementById('statAvgScore').textContent = (all.scores.reduce((a,b)=>a+b,0)/all.scores.length).toFixed(1);
+    document.getElementById('statVisual').textContent   = Math.max(...all.visual);
+    document.getElementById('statContent').textContent  = Math.max(...all.content);
+  }
+
+  function toggleSection(toggle) {
+    const body    = toggle.nextElementSibling;
+    const chevron = toggle.querySelector('.chevron');
+    const open    = body.classList.contains('open');
+    body.classList.toggle('open', !open);
+    toggle.classList.toggle('open', !open);
+    chevron.classList.toggle('open', !open);
+  }
+
+  (async () => {
+    try {
+      const res = await fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${TOKEN}` } });
+      if (!res.ok) { logout(); return; }
+      const u = await res.json();
+      localStorage.setItem('orato_user', JSON.stringify(u));
+      const fn = (u.name || '').split(' ')[0];
+      document.getElementById('greetingText').textContent = `${greet}${fn ? ', '+fn : ''} 👋`;
+      document.getElementById('sidebarName').textContent  = u.name  || u.email;
+      document.getElementById('sidebarEmail').textContent = u.email || '';
+      document.getElementById('avatarInitial').textContent = (u.name||u.email||'?')[0].toUpperCase();
+    } catch(_) {}
+  })();
+</script>
+</body>
+</html> -->

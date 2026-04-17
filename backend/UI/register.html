@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OratoAI – Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --purple: #7c3aed; --purple-light: #a78bfa; --purple-dark: #5b21b6;
+      --pink: #ec4899; --text-dark: #1e1b4b; --text-mid: #4b5563;
+      --text-light: #9ca3af; --bg: #f8f4ff; --error: #ef4444; --success: #10b981;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-dark); overflow-x: hidden; min-height: 100vh; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(248,244,255,0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(124,58,237,0.08);
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; color: var(--text-dark); text-decoration: none; letter-spacing: -0.5px; }
+    .logo span { color: var(--purple); }
+    .nav-links { display: flex; align-items: center; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px; padding: 10px 22px;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; transition: all 0.2s ease; border: none; font-family: inherit;
+    }
+    .btn-ghost { background: transparent; border: 1.5px solid #d1d5db; color: var(--text-dark); }
+    .btn-ghost:hover { border-color: var(--purple); color: var(--purple); background: rgba(124,58,237,0.04); }
+    .btn-primary { background: var(--purple); color: #fff; box-shadow: 0 4px 14px rgba(124,58,237,0.35); }
+    .btn-primary:hover { background: var(--purple-dark); box-shadow: 0 6px 20px rgba(124,58,237,0.45); transform: translateY(-1px); }
+
+    /* PAGE LAYOUT */
+    .page {
+      min-height: 100vh; display: flex; align-items: stretch;
+      padding-top: 72px;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      align-items: center; padding: 60px 80px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+      position: relative; overflow: hidden;
+    }
+    .left-panel::before {
+      content: ''; position: absolute; top: -100px; right: -100px;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(167,139,250,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .left-panel::after {
+      content: ''; position: absolute; bottom: -80px; left: -80px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(236,72,153,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .panel-content { position: relative; z-index: 1; text-align: center; max-width: 420px; }
+
+    /* MIC ORBS (smaller) */
+    .mic-wrap { position: relative; width: 180px; height: 180px; margin: 0 auto 40px; }
+    .orb { position: absolute; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .orb-1 { width: 180px; height: 180px; background: radial-gradient(circle, rgba(196,181,253,0.2) 0%, rgba(167,139,250,0.06) 60%, transparent 80%); animation: pulse 3s ease-in-out infinite; }
+    .orb-2 { width: 140px; height: 140px; background: radial-gradient(circle, rgba(167,139,250,0.3) 0%, rgba(124,58,237,0.1) 60%, transparent 80%); animation: pulse 3s ease-in-out infinite 0.4s; }
+    .orb-3 { width: 100px; height: 100px; background: radial-gradient(circle at 40% 35%, #c4b5fd 0%, #a78bfa 30%, #8b5cf6 60%, #7c3aed 100%); box-shadow: 0 6px 28px rgba(124,58,237,0.5); }
+    .mic-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 40px; height: 40px; color: #fff; }
+    @keyframes pulse {
+      0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+      50% { transform: translate(-50%,-50%) scale(1.07); opacity: 0.8; }
+    }
+
+    .panel-title { font-size: 1.9rem; font-weight: 800; color: #fff; letter-spacing: -0.8px; margin-bottom: 12px; line-height: 1.2; }
+    .panel-sub { font-size: 0.95rem; color: rgba(255,255,255,0.65); line-height: 1.65; margin-bottom: 40px; }
+
+    .benefits { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+    .benefit { display: flex; align-items: flex-start; gap: 14px; }
+    .benefit-icon {
+      width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(167,139,250,0.18); display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .benefit-text strong { display: block; font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .benefit-text span { font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+
+    /* RIGHT PANEL – FORM */
+    .right-panel {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 60px 80px; background: var(--bg);
+    }
+
+    .form-box { width: 100%; max-width: 420px; }
+
+    .form-header { margin-bottom: 32px; }
+    .form-header h1 { font-size: 1.8rem; font-weight: 800; color: var(--text-dark); letter-spacing: -0.8px; margin-bottom: 8px; }
+    .form-header p { font-size: 0.92rem; color: var(--text-mid); }
+    .form-header p a { color: var(--purple); font-weight: 600; text-decoration: none; }
+    .form-header p a:hover { text-decoration: underline; }
+
+    .form-row { display: flex; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; flex: 1; }
+    .form-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+
+    .input-wrap { position: relative; }
+    .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-light); pointer-events: none; }
+    .form-group input {
+      width: 100%; padding: 12px 14px 12px 42px;
+      border: 1.5px solid #e5e7eb; border-radius: 10px;
+      font-size: 0.92rem; font-family: inherit; color: var(--text-dark);
+      background: #fff; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+    .form-group input.error { border-color: var(--error); }
+    .form-group input.error:focus { box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+
+    .toggle-pw {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--text-light);
+      padding: 0; display: flex;
+    }
+    .toggle-pw:hover { color: var(--purple); }
+
+    .field-error { font-size: 0.78rem; color: var(--error); margin-top: 4px; display: none; }
+    .field-error.show { display: block; }
+
+    /* Password strength */
+    .pw-strength { margin-top: 8px; }
+    .pw-strength-bar { height: 4px; border-radius: 4px; background: #e5e7eb; overflow: hidden; margin-bottom: 4px; }
+    .pw-strength-fill { height: 100%; border-radius: 4px; width: 0%; transition: width 0.3s, background 0.3s; }
+    .pw-strength-label { font-size: 0.75rem; color: var(--text-light); }
+
+    /* Terms */
+    .terms-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 24px; }
+    .terms-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--purple); flex-shrink: 0; margin-top: 2px; cursor: pointer; }
+    .terms-row label { font-size: 0.83rem; color: var(--text-mid); line-height: 1.5; cursor: pointer; }
+    .terms-row label a { color: var(--purple); font-weight: 600; text-decoration: none; }
+    .terms-row label a:hover { text-decoration: underline; }
+
+    /* Submit */
+    .btn-submit {
+      width: 100%; padding: 14px; border-radius: 12px;
+      background: var(--purple); color: #fff; font-size: 1rem; font-weight: 700;
+      border: none; cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+      transition: all 0.2s ease; position: relative; overflow: hidden;
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--purple-dark); box-shadow: 0 6px 20px rgba(124,58,237,0.45); transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+    .spinner {
+      width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+    .divider span { font-size: 0.8rem; color: var(--text-light); white-space: nowrap; }
+
+    /* Alert */
+    .alert {
+      padding: 12px 16px; border-radius: 10px; font-size: 0.875rem; font-weight: 500;
+      display: none; align-items: center; gap: 10px; margin-bottom: 20px;
+    }
+    .alert.show { display: flex; }
+    .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+
+    /* Sign-in link */
+    .signin-link { text-align: center; margin-top: 24px; font-size: 0.875rem; color: var(--text-mid); }
+    .signin-link a { color: var(--purple); font-weight: 600; text-decoration: none; }
+    .signin-link a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .left-panel { display: none; }
+      .right-panel { padding: 40px 24px; }
+    }
+    @media (max-width: 500px) {
+      nav { padding: 14px 20px; }
+      .form-row { flex-direction: column; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="/" class="logo">Orato<span>AI</span></a>
+    <div class="nav-links">
+      <a href="/login" class="btn btn-ghost">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Login
+      </a>
+      <a href="/dashboard" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="panel-content">
+        <div class="mic-wrap">
+          <div class="orb orb-1"></div>
+          <div class="orb orb-2"></div>
+          <div class="orb orb-3"></div>
+          <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 10a7 7 0 0 0 14 0"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="8" y1="22" x2="16" y2="22"/>
+          </svg>
+        </div>
+        <h2 class="panel-title">Start Your AI Coaching Journey</h2>
+        <p class="panel-sub">Join thousands of speakers who use OratoAI to become confident, compelling communicators.</p>
+        <div class="benefits">
+          <div class="benefit">
+            <div class="benefit-icon">👁️</div>
+            <div class="benefit-text">
+              <strong>Visual Feedback</strong>
+              <span>AI analyzes body language, gestures & eye contact</span>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="benefit-icon">🎙️</div>
+            <div class="benefit-text">
+              <strong>Audio Analysis</strong>
+              <span>Track pace, tone, filler words & vocal clarity</span>
+            </div>
+          </div>
+          <div class="benefit">
+            <div class="benefit-icon">📊</div>
+            <div class="benefit-text">
+              <strong>Personalized Score</strong>
+              <span>Get an overall score with actionable improvements</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="form-box">
+
+        <div class="form-header">
+          <h1>Create your account</h1>
+          <p>Already have an account? <a href="/login">Sign in here</a></p>
+        </div>
+
+        <!-- Alert messages -->
+        <div class="alert alert-error" id="alertError">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="alertErrorMsg">Something went wrong.</span>
+        </div>
+        <div class="alert alert-success" id="alertSuccess">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Account created! Redirecting to login…</span>
+        </div>
+
+        <form id="registerForm" novalidate>
+
+          <div class="form-row">
+            <!-- First Name -->
+            <div class="form-group">
+              <label for="firstName">First Name</label>
+              <div class="input-wrap">
+                <svg class="input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" id="firstName" placeholder="John" autocomplete="given-name"/>
+              </div>
+              <span class="field-error" id="firstNameError">First name is required.</span>
+            </div>
+            <!-- Last Name -->
+            <div class="form-group">
+              <label for="lastName">Last Name</label>
+              <div class="input-wrap">
+                <svg class="input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" id="lastName" placeholder="Doe" autocomplete="family-name"/>
+              </div>
+              <span class="field-error" id="lastNameError">Last name is required.</span>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <div class="input-wrap">
+              <svg class="input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <input type="email" id="email" placeholder="john@example.com" autocomplete="email"/>
+            </div>
+            <span class="field-error" id="emailError">Enter a valid email address.</span>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <svg class="input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" id="password" placeholder="Min. 8 characters" autocomplete="new-password"/>
+              <button type="button" class="toggle-pw" onclick="togglePw('password', 'eyeIcon1')">
+                <svg id="eyeIcon1" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="pw-strength" id="pwStrength" style="display:none;">
+              <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+              <span class="pw-strength-label" id="pwLabel">Weak</span>
+            </div>
+            <span class="field-error" id="passwordError">Password must be at least 8 characters.</span>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="input-wrap">
+              <svg class="input-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" id="confirmPassword" placeholder="Repeat your password" autocomplete="new-password"/>
+              <button type="button" class="toggle-pw" onclick="togglePw('confirmPassword', 'eyeIcon2')">
+                <svg id="eyeIcon2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <span class="field-error" id="confirmPasswordError">Passwords do not match.</span>
+          </div>
+
+          <!-- Terms -->
+          <div class="terms-row">
+            <input type="checkbox" id="terms"/>
+            <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <div class="spinner" id="spinner"></div>
+            <span id="submitText">Create Account</span>
+            <svg id="submitIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          </button>
+
+        </form>
+
+        <div class="signin-link">
+          Already have an account? <a href="/login">Sign in</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '';  // Same origin (FastAPI serves both)
+
+    // Toggle password visibility
+    function togglePw(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const isText = input.type === 'text';
+      input.type = isText ? 'password' : 'text';
+      const icon = document.getElementById(iconId);
+      icon.innerHTML = isText
+        ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+        : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    }
+
+    // Password strength meter
+    document.getElementById('password').addEventListener('input', function() {
+      const val = this.value;
+      const wrap = document.getElementById('pwStrength');
+      const fill = document.getElementById('pwFill');
+      const label = document.getElementById('pwLabel');
+      if (!val) { wrap.style.display = 'none'; return; }
+      wrap.style.display = 'block';
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const levels = [
+        { w: '25%', c: '#ef4444', l: 'Weak' },
+        { w: '50%', c: '#f59e0b', l: 'Fair' },
+        { w: '75%', c: '#3b82f6', l: 'Good' },
+        { w: '100%', c: '#10b981', l: 'Strong' },
+      ];
+      const lvl = levels[score - 1] || levels[0];
+      fill.style.width = lvl.w;
+      fill.style.background = lvl.c;
+      label.textContent = lvl.l;
+      label.style.color = lvl.c;
+    });
+
+    // Validation helpers
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.add('show');
+      document.getElementById(id.replace('Error','')).classList.add('error');
+    }
+    function clearError(id) {
+      document.getElementById(id).classList.remove('show');
+      const inputId = id.replace('Error','');
+      const inp = document.getElementById(inputId);
+      if (inp) inp.classList.remove('error');
+    }
+    function clearAll() {
+      ['firstNameError','lastNameError','emailError','passwordError','confirmPasswordError']
+        .forEach(clearError);
+      document.getElementById('alertError').classList.remove('show');
+      document.getElementById('alertSuccess').classList.remove('show');
+    }
+
+    function setLoading(loading) {
+      const btn = document.getElementById('submitBtn');
+      const spinner = document.getElementById('spinner');
+      const text = document.getElementById('submitText');
+      const icon = document.getElementById('submitIcon');
+      btn.disabled = loading;
+      spinner.style.display = loading ? 'block' : 'none';
+      text.textContent = loading ? 'Creating account…' : 'Create Account';
+      icon.style.display = loading ? 'none' : 'block';
+    }
+
+    // FORM SUBMIT
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearAll();
+
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName  = document.getElementById('lastName').value.trim();
+      const email     = document.getElementById('email').value.trim();
+      const password  = document.getElementById('password').value;
+      const confirm   = document.getElementById('confirmPassword').value;
+      const terms     = document.getElementById('terms').checked;
+
+      let valid = true;
+
+      if (!firstName) { showError('firstNameError', 'First name is required.'); valid = false; }
+      if (!lastName)  { showError('lastNameError', 'Last name is required.'); valid = false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('emailError', 'Enter a valid email address.'); valid = false;
+      }
+      if (!password || password.length < 8) {
+        showError('passwordError', 'Password must be at least 8 characters.'); valid = false;
+      }
+      if (password !== confirm) {
+        showError('confirmPasswordError', 'Passwords do not match.'); valid = false;
+      }
+      if (!terms) {
+        const err = document.getElementById('alertError');
+        err.classList.add('show');
+        document.getElementById('alertErrorMsg').textContent = 'You must agree to the Terms of Service.';
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      setLoading(true);
+
+      try {
+        const res = await fetch(`${API}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            first_name: firstName,
+            last_name: lastName,
+            email,
+            password
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          const errMsg = data.detail || 'Registration failed. Please try again.';
+          document.getElementById('alertErrorMsg').textContent = errMsg;
+          document.getElementById('alertError').classList.add('show');
+        } else {
+          document.getElementById('alertSuccess').classList.add('show');
+          setTimeout(() => { window.location.href = '/login'; }, 1800);
+        }
+      } catch (err) {
+        document.getElementById('alertErrorMsg').textContent = 'Network error. Please check your connection.';
+        document.getElementById('alertError').classList.add('show');
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Live clear errors on input
+    ['firstName','lastName','email','password','confirmPassword'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => clearError(id + 'Error'));
+    });
+  </script>
+</body>
+</html>

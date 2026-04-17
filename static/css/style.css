@@ -1,0 +1,183 @@
+/* ============================================================
+   Landing Page Specific Styles (OratoAI Landing)
+   ============================================================ */
+
+/* Landing Navbar */
+.landing-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 1.2rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+
+.landing-logo {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--gold);
+}
+
+.landing-logo span {
+  color: var(--text);
+}
+
+.landing-nav-links {
+  display: flex;
+  gap: 0.6rem;
+}
+
+
+/* Orb Animation */
+
+.mic-orb {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  margin-bottom: 2rem;
+}
+
+.mic-orb-r1,
+.mic-orb-r2 {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.mic-orb-r1 {
+  background: radial-gradient(circle, rgba(201,168,76,0.25), transparent 70%);
+  animation: pulseOrb 3s infinite ease-in-out;
+}
+
+.mic-orb-r2 {
+  background: radial-gradient(circle, rgba(201,168,76,0.15), transparent 70%);
+  animation: pulseOrb 4s infinite ease-in-out;
+}
+
+.mic-orb-center {
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--bg-card), var(--bg-card2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-gold);
+}
+
+.mic-svg {
+  font-size: 2rem;
+}
+
+
+/* Orb animation */
+@keyframes pulseOrb {
+
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: scale(1.15);
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+
+}
+
+
+/* Hero Chips */
+
+.hero-chips {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.hero-chip {
+  padding: 0.35rem 0.8rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+
+/* Section Header */
+
+.section-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.section-tag {
+  color: var(--gold);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.6rem;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+
+
+/* Analysis Section */
+
+.analysis-section {
+  padding: 5rem 2rem;
+}
+
+
+/* Card Icons */
+
+.card-icon {
+
+  width: 50px;
+  height: 50px;
+
+  border-radius: 12px;
+
+  background: var(--gold-dim);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 1.4rem;
+
+  margin-bottom: 1rem;
+
+}
+
+
+/* Outline Button */
+
+.btn-outline {
+
+  border: 1px solid var(--border);
+  background: transparent;
+
+  color: var(--text-muted);
+
+}
+
+.btn-outline:hover {
+
+  border-color: var(--gold);
+  color: var(--gold);
+
+}

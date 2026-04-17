@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OratoAI – Progress</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --purple: #7c3aed; --purple-dark: #5b21b6; --purple-light: #a78bfa;
+      --pink: #ec4899; --blue: #3b82f6; --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+      --text-dark: #1e1b4b; --text-mid: #4b5563; --text-light: #9ca3af;
+      --bg: #f8f4ff; --sidebar-w: 260px; --card: #fff; --border: #e8e0f7;
+    }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR — identical to dashboard */
+    .sidebar {
+      width: var(--sidebar-w); background: linear-gradient(180deg, #1e1b4b 0%, #2d2a6e 100%);
+      display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh;
+      z-index: 50; padding: 28px 0;
+    }
+    .sidebar-logo { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; padding: 0 24px; margin-bottom: 36px; text-decoration: none; }
+    .sidebar-logo span { color: #c4b5fd; }
+    .sidebar-section { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.3); padding: 0 24px; margin: 20px 0 8px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 11px 24px; font-size: 0.88rem; font-weight: 500; color: rgba(255,255,255,0.6); cursor: pointer; text-decoration: none; transition: all 0.18s; border-left: 3px solid transparent; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .nav-item.active { color: #fff; background: rgba(124,58,237,0.25); border-left-color: #a78bfa; }
+    .sidebar-bottom { margin-top: auto; padding: 0 16px; }
+    .user-card { display: flex; align-items: center; gap: 11px; background: rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: background 0.18s; }
+    .user-card:hover { background: rgba(255,255,255,0.12); }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #ec4899); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 0.82rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-email { font-size: 0.72rem; color: rgba(255,255,255,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .logout-btn { background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; padding: 0; transition: color 0.18s; }
+    .logout-btn:hover { color: #f87171; }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 16px 36px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+    .topbar-title { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); }
+    .badge { background: rgba(124,58,237,0.1); color: var(--purple); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    .content { padding: 32px 36px; flex: 1; }
+    .greeting { margin-bottom: 28px; }
+    .greeting h1 { font-size: 1.6rem; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; }
+    .greeting p { font-size: 0.9rem; color: var(--text-light); margin-top: 4px; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+    .stat-card { background: var(--card); border-radius: 16px; padding: 20px 22px; border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.2s; }
+    .stat-card:hover { box-shadow: 0 6px 24px rgba(124,58,237,0.08); }
+    .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .stat-icon.purple { background: rgba(124,58,237,0.1); }
+    .stat-icon.pink   { background: rgba(236,72,153,0.1); }
+    .stat-icon.blue   { background: rgba(59,130,246,0.1); }
+    .stat-icon.green  { background: rgba(16,185,129,0.1); }
+    .stat-val { font-size: 1.65rem; font-weight: 800; color: var(--text-dark); letter-spacing: -1px; }
+    .stat-label { font-size: 0.78rem; color: var(--text-light); font-weight: 500; }
+    .stat-trend { font-size: 0.72rem; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+    .trend-up   { color: var(--green); }
+    .trend-down { color: var(--red); }
+    .trend-flat { color: var(--text-light); }
+
+    /* CARDS */
+    .card { background: var(--card); border-radius: 18px; border: 1.5px solid var(--border); overflow: hidden; }
+    .card-header { padding: 20px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text-dark); }
+    .card-sub { font-size: 0.82rem; color: var(--text-light); margin-top: 3px; }
+    .card-body { padding: 20px 24px 24px; }
+
+    /* CHART TABS */
+    .chart-tabs { display: flex; gap: 6px; }
+    .chart-tab { padding: 5px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border); background: transparent; color: var(--text-light); font-family: inherit; transition: all 0.18s; }
+    .chart-tab.active { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3); color: var(--purple); }
+    .chart-tab:hover:not(.active) { border-color: rgba(124,58,237,0.2); color: var(--text-mid); }
+
+    /* MAIN GRID */
+    .main-grid { display: grid; grid-template-columns: 1fr 340px; gap: 22px; margin-bottom: 22px; }
+
+    /* CHART CANVAS WRAPPER */
+    .chart-wrap { position: relative; height: 280px; margin-top: 8px; }
+
+    /* SKILL BREAKDOWN */
+    .skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .skill-item { padding: 16px; background: #faf9ff; border: 1.5px solid var(--border); border-radius: 14px; }
+    .skill-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .skill-name { font-size: 0.8rem; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 7px; }
+    .skill-score { font-size: 1rem; font-weight: 800; color: var(--text-dark); }
+    .skill-bar { height: 6px; background: #ede9fe; border-radius: 3px; overflow: hidden; }
+    .skill-fill { height: 100%; border-radius: 3px; transition: width 1.2s ease; width: 0%; }
+    .skill-change { font-size: 0.7rem; font-weight: 600; margin-top: 6px; }
+
+    /* SESSION LIST */
+    .session-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+    .session-list::-webkit-scrollbar { width: 4px; }
+    .session-list::-webkit-scrollbar-track { background: transparent; }
+    .session-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .session-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: #faf9ff; border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.18s; }
+    .session-item:hover { border-color: rgba(124,58,237,0.3); background: rgba(124,58,237,0.03); }
+    .session-score-box { width: 44px; height: 44px; border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .session-score-num { font-size: 0.95rem; font-weight: 800; line-height: 1; }
+    .session-score-denom { font-size: 0.6rem; font-weight: 600; opacity: 0.7; }
+    .session-info { flex: 1; min-width: 0; }
+    .session-file { font-size: 0.82rem; font-weight: 600; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .session-date { font-size: 0.72rem; color: var(--text-light); margin-top: 2px; }
+    .session-bars { display: flex; gap: 4px; align-items: flex-end; height: 20px; }
+    .mini-bar { width: 6px; border-radius: 2px; }
+
+    /* RADAR / BADGES */
+    .radar-wrap { position: relative; height: 240px; }
+    .badges-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .badge-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; background: #faf9ff; border: 1.5px solid var(--border); border-radius: 12px; text-align: center; }
+    .badge-emoji { font-size: 1.6rem; }
+    .badge-name { font-size: 0.7rem; font-weight: 700; color: var(--text-dark); }
+    .badge-desc { font-size: 0.65rem; color: var(--text-light); line-height: 1.4; }
+    .badge-item.earned { border-color: rgba(124,58,237,0.3); background: rgba(124,58,237,0.04); }
+    .badge-item.locked { opacity: 0.45; filter: grayscale(0.6); }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 48px 20px; }
+    .empty-icon { font-size: 2.8rem; margin-bottom: 12px; }
+    .empty-title { font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+    .empty-text { font-size: 0.85rem; color: var(--text-light); line-height: 1.6; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 10px 22px; background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; border: none; border-radius: 10px; font-size: 0.87rem; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; transition: all 0.2s; box-shadow: 0 4px 14px rgba(124,58,237,0.25); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,58,237,0.35); }
+
+    .section-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-light); margin-bottom: 14px; }
+
+    @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .main-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .sidebar { display: none; } .main { margin-left: 0; } .content { padding: 20px 16px; } .topbar { padding: 14px 16px; } .skill-grid { grid-template-columns: 1fr; } .badges-grid { grid-template-columns: repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="/" class="sidebar-logo">Orato<span>AI</span></a>
+  <span class="sidebar-section">Main</span>
+  <a class="nav-item" href="/dashboard">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item active" href="/progress">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Progress
+  </a>
+  <span class="sidebar-section">Account</span>
+  <a class="nav-item" href="/profile">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Profile
+  </a>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-avatar" id="avatarInitial">?</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarName">Loading…</div>
+        <div class="user-email" id="sidebarEmail">–</div>
+      </div>
+      <button class="logout-btn" title="Logout" onclick="logout()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">Progress</div>
+    <span class="badge">OratoAI</span>
+  </div>
+
+  <div class="content">
+    <div class="greeting">
+      <h1>Your Progress 📈</h1>
+      <p>Track your improvement across all speech dimensions over time.</p>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon purple">🎬</div>
+        <div class="stat-val" id="statTotal">0</div>
+        <div class="stat-label">Total Sessions</div>
+        <div class="stat-trend trend-flat" id="trendTotal">– no data yet</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon pink">⭐</div>
+        <div class="stat-val" id="statAvg">–</div>
+        <div class="stat-label">Avg. Overall Score</div>
+        <div class="stat-trend" id="trendAvg">–</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">🏆</div>
+        <div class="stat-val" id="statBest">–</div>
+        <div class="stat-label">Personal Best</div>
+        <div class="stat-trend trend-flat" id="trendBest">–</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">📈</div>
+        <div class="stat-val" id="statImprove">–</div>
+        <div class="stat-label">Improvement</div>
+        <div class="stat-trend" id="trendImprove">–</div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+      <!-- LEFT: Charts -->
+      <div style="display:flex;flex-direction:column;gap:22px;">
+
+        <!-- Overall Score Trend -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Overall Score Trend</div>
+              <div class="card-sub">Your score across all sessions</div>
+            </div>
+            <div class="chart-tabs">
+              <button class="chart-tab active" onclick="switchMetric('overall', this)">Overall</button>
+              <button class="chart-tab" onclick="switchMetric('audio', this)">Audio</button>
+              <button class="chart-tab" onclick="switchMetric('visual', this)">Visual</button>
+              <button class="chart-tab" onclick="switchMetric('content', this)">Content</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" id="trendChartWrap">
+              <canvas id="trendChart"></canvas>
+            </div>
+            <div class="empty-state" id="trendEmpty" style="display:none;">
+              <div class="empty-icon">📊</div>
+              <div class="empty-title">No data yet</div>
+              <div class="empty-text">Complete your first analysis to see your score trend.</div>
+              <a href="/dashboard" class="btn-primary">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                Analyze a Speech
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skill Breakdown -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Skill Breakdown</div>
+              <div class="card-sub">Latest session scores across all dimensions</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="skill-grid" id="skillGrid">
+              <div class="skill-item">
+                <div class="skill-header">
+                  <div class="skill-name"><span>🎙️</span> Audio Delivery</div>
+                  <div class="skill-score" id="skillAudio">–</div>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" id="fillAudio" style="background:var(--pink)"></div></div>
+                <div class="skill-change" id="changeAudio"></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-header">
+                  <div class="skill-name"><span>📝</span> Content</div>
+                  <div class="skill-score" id="skillContent">–</div>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" id="fillContent" style="background:var(--green)"></div></div>
+                <div class="skill-change" id="changeContent"></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-header">
+                  <div class="skill-name"><span>👁️</span> Visual Presence</div>
+                  <div class="skill-score" id="skillVisual">–</div>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" id="fillVisual" style="background:var(--blue)"></div></div>
+                <div class="skill-change" id="changeVisual"></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-header">
+                  <div class="skill-name"><span>⚡</span> Pace</div>
+                  <div class="skill-score" id="skillPace">–</div>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" id="fillPace" style="background:var(--yellow)"></div></div>
+                <div class="skill-change" id="changePace"></div>
+              </div>
+            </div>
+            <div class="empty-state" id="skillEmpty" style="display:none; padding:28px 0 0;">
+              <div class="empty-text">Complete an analysis to see your skill breakdown.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Sessions + Radar -->
+      <div style="display:flex;flex-direction:column;gap:22px;">
+
+        <!-- Radar Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Skill Radar</div>
+            <div class="card-sub">Latest vs. first session</div>
+          </div>
+          <div class="card-body">
+            <div class="radar-wrap">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session History -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Session History</div>
+            <div class="card-sub">All past analyses</div>
+          </div>
+          <div class="card-body">
+            <div class="session-list" id="sessionList">
+              <div class="empty-state">
+                <div class="empty-icon">🎙️</div>
+                <div class="empty-title">No sessions yet</div>
+                <div class="empty-text">Your analysis history will appear here.</div>
+                <a href="/dashboard" class="btn-primary">Start Analyzing</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Achievements</div>
+            <div class="card-sub">Earn badges as you improve</div>
+          </div>
+          <div class="card-body">
+            <div class="badges-grid" id="badgesGrid">
+              <!-- populated by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── User setup ────────────────────────────────────────────────────────────
+  const TOKEN = localStorage.getItem('orato_token');
+  const USER  = JSON.parse(localStorage.getItem('orato_user') || '{}');
+
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('sidebarName').textContent   = USER.name  || USER.email || '–';
+  document.getElementById('sidebarEmail').textContent  = USER.email || '–';
+  document.getElementById('avatarInitial').textContent = (USER.name || USER.email || '?')[0].toUpperCase();
+
+  function logout() {
+    localStorage.removeItem('orato_token');
+    localStorage.removeItem('orato_user');
+    window.location.href = '/login';
+  }
+
+  // ── Load sessions from backend ────────────────────────────────────────────
+  // Falls back to localStorage demo data if API not available
+  let sessions = [];
+
+  async function loadSessions() {
+    try {
+      const res = await fetch('/api/analysis/sessions', {
+        headers: { 'Authorization': `Bearer ${TOKEN}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        // Fetch full results for each completed session
+        const detailed = await Promise.all(
+          data.filter(s => s.status === 'completed').map(async s => {
+            const r = await fetch(`/api/analysis/results/${s.session_id}`, {
+              headers: { 'Authorization': `Bearer ${TOKEN}` }
+            });
+            if (r.ok) { const d = await r.json(); return d.results; }
+            return null;
+          })
+        );
+        sessions = detailed.filter(Boolean);
+      }
+    } catch (_) {}
+
+    // Demo data if no real sessions
+    if (sessions.length === 0) {
+      sessions = getDemoSessions();
+    }
+
+    renderAll();
+  }
+
+  function getDemoSessions() {
+    return [
+      { overall_score: 4.2, audio_analysis: { score: 4.5, detailed_metrics: { words_per_minute: 95,  pace_score: 4.0 } }, visual_analysis: { score: 3.8 }, content_analysis: { score: 4.5 }, file_name: 'first_speech.mp4',   date: '2025-01-10' },
+      { overall_score: 5.1, audio_analysis: { score: 5.2, detailed_metrics: { words_per_minute: 120, pace_score: 5.0 } }, visual_analysis: { score: 4.5 }, content_analysis: { score: 5.6 }, file_name: 'practice_01.mp4',   date: '2025-01-18' },
+      { overall_score: 5.8, audio_analysis: { score: 6.0, detailed_metrics: { words_per_minute: 135, pace_score: 7.0 } }, visual_analysis: { score: 5.2 }, content_analysis: { score: 6.2 }, file_name: 'presentation.mp4',  date: '2025-01-26' },
+      { overall_score: 6.4, audio_analysis: { score: 6.8, detailed_metrics: { words_per_minute: 148, pace_score: 8.0 } }, visual_analysis: { score: 5.9 }, content_analysis: { score: 6.5 }, file_name: 'team_meeting.mp4',  date: '2025-02-03' },
+      { overall_score: 7.1, audio_analysis: { score: 7.4, detailed_metrics: { words_per_minute: 155, pace_score: 9.0 } }, visual_analysis: { score: 6.5 }, content_analysis: { score: 7.4 }, file_name: 'kahn_speech.mp4',   date: '2025-02-10' },
+    ];
+  }
+
+  // ── Render everything ─────────────────────────────────────────────────────
+  let trendChart = null, radarChart = null;
+  let currentMetric = 'overall';
+
+  function renderAll() {
+    if (!sessions.length) return;
+
+    updateStats();
+    renderTrendChart();
+    renderSkillBreakdown();
+    renderRadar();
+    renderSessionList();
+    renderBadges();
+  }
+
+  function updateStats() {
+    const scores = sessions.map(s => s.overall_score || 0);
+    const total  = sessions.length;
+    const avg    = scores.reduce((a,b) => a+b, 0) / total;
+    const best   = Math.max(...scores);
+    const first  = scores[0];
+    const last   = scores[scores.length - 1];
+    const improve = last - first;
+
+    document.getElementById('statTotal').textContent   = total;
+    document.getElementById('statAvg').textContent     = avg.toFixed(1);
+    document.getElementById('statBest').textContent    = best.toFixed(1);
+    document.getElementById('statImprove').textContent = (improve >= 0 ? '+' : '') + improve.toFixed(1);
+
+    const trendAvgEl = document.getElementById('trendAvg');
+    trendAvgEl.textContent = avg >= 7 ? '↑ Strong performance' : avg >= 5 ? '→ On track' : '↓ Keep practising';
+    trendAvgEl.className   = 'stat-trend ' + (avg >= 7 ? 'trend-up' : avg >= 5 ? 'trend-flat' : 'trend-down');
+
+    const trendImpEl = document.getElementById('trendImprove');
+    trendImpEl.textContent = improve > 0 ? `↑ +${improve.toFixed(1)} from first session` : improve < 0 ? `↓ ${improve.toFixed(1)} from first session` : '→ No change yet';
+    trendImpEl.className   = 'stat-trend ' + (improve > 0 ? 'trend-up' : improve < 0 ? 'trend-down' : 'trend-flat');
+
+    document.getElementById('trendBest').textContent = `Best: ${best.toFixed(1)}/10`;
+  }
+
+  function getMetricData(metric) {
+    return sessions.map(s => {
+      if (metric === 'overall') return s.overall_score || 0;
+      if (metric === 'audio')   return s.audio_analysis?.score || 0;
+      if (metric === 'visual')  return s.visual_analysis?.score || 0;
+      if (metric === 'content') return s.content_analysis?.score || 0;
+      return 0;
+    });
+  }
+
+  const METRIC_COLORS = {
+    overall: { border: '#7c3aed', bg: 'rgba(124,58,237,0.08)' },
+    audio:   { border: '#ec4899', bg: 'rgba(236,72,153,0.08)' },
+    visual:  { border: '#3b82f6', bg: 'rgba(59,130,246,0.08)' },
+    content: { border: '#10b981', bg: 'rgba(16,185,129,0.08)' },
+  };
+
+  function renderTrendChart() {
+    const labels = sessions.map((s, i) => s.file_name ? s.file_name.replace(/\.[^.]+$/, '') : `Session ${i+1}`);
+    const data   = getMetricData(currentMetric);
+    const col    = METRIC_COLORS[currentMetric];
+
+    if (sessions.length === 0) {
+      document.getElementById('trendChartWrap').style.display = 'none';
+      document.getElementById('trendEmpty').style.display = 'block';
+      return;
+    }
+
+    if (trendChart) trendChart.destroy();
+
+    trendChart = new Chart(document.getElementById('trendChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: currentMetric.charAt(0).toUpperCase() + currentMetric.slice(1) + ' Score',
+          data,
+          borderColor: col.border,
+          backgroundColor: col.bg,
+          borderWidth: 2.5,
+          pointBackgroundColor: col.border,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          tension: 0.4,
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#1e1b4b',
+            titleColor: '#c4b5fd',
+            bodyColor: '#fff',
+            padding: 12,
+            callbacks: {
+              label: ctx => ` Score: ${ctx.parsed.y.toFixed(1)}/10`
+            }
+          }
+        },
+        scales: {
+          y: {
+            min: 0, max: 10,
+            grid: { color: 'rgba(124,58,237,0.06)' },
+            ticks: {
+              color: '#9ca3af', font: { size: 11 },
+              callback: v => v + '/10'
+            }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#9ca3af', font: { size: 11 }, maxRotation: 30 }
+          }
+        }
+      }
+    });
+  }
+
+  function switchMetric(metric, btn) {
+    currentMetric = metric;
+    document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderTrendChart();
+  }
+
+  function renderSkillBreakdown() {
+    if (!sessions.length) {
+      document.getElementById('skillGrid').style.display = 'none';
+      document.getElementById('skillEmpty').style.display = 'block';
+      return;
+    }
+
+    const last = sessions[sessions.length - 1];
+    const prev = sessions.length > 1 ? sessions[sessions.length - 2] : null;
+
+    const skills = [
+      { key: 'audio',   score: last.audio_analysis?.score   || 0, prevScore: prev?.audio_analysis?.score,   fillId: 'fillAudio',   scoreId: 'skillAudio',   changeId: 'changeAudio',   color: 'var(--pink)'  },
+      { key: 'content', score: last.content_analysis?.score || 0, prevScore: prev?.content_analysis?.score, fillId: 'fillContent', scoreId: 'skillContent', changeId: 'changeContent', color: 'var(--green)' },
+      { key: 'visual',  score: last.visual_analysis?.score  || 0, prevScore: prev?.visual_analysis?.score,  fillId: 'fillVisual',  scoreId: 'skillVisual',  changeId: 'changeVisual',  color: 'var(--blue)'  },
+      { key: 'pace',    score: last.audio_analysis?.detailed_metrics?.pace_score || 0,
+        prevScore: prev?.audio_analysis?.detailed_metrics?.pace_score,
+        fillId: 'fillPace', scoreId: 'skillPace', changeId: 'changePace', color: 'var(--yellow)' },
+    ];
+
+    setTimeout(() => {
+      skills.forEach(sk => {
+        document.getElementById(sk.scoreId).textContent = sk.score.toFixed(1);
+        document.getElementById(sk.fillId).style.width  = (sk.score * 10) + '%';
+
+        const ch = document.getElementById(sk.changeId);
+        if (sk.prevScore !== undefined && sk.prevScore !== null) {
+          const diff = sk.score - sk.prevScore;
+          ch.textContent = (diff >= 0 ? '▲ +' : '▼ ') + diff.toFixed(1) + ' vs last session';
+          ch.style.color = diff >= 0 ? 'var(--green)' : 'var(--red)';
+        } else {
+          ch.textContent = 'First session';
+          ch.style.color = 'var(--text-light)';
+        }
+      });
+    }, 200);
+  }
+
+  function renderRadar() {
+    const first = sessions[0];
+    const last  = sessions[sessions.length - 1];
+
+    const toRadar = s => [
+      s.audio_analysis?.score   || 0,
+      s.content_analysis?.score || 0,
+      s.visual_analysis?.score  || 0,
+      s.audio_analysis?.detailed_metrics?.pace_score || 0,
+      (s.audio_analysis?.score + s.content_analysis?.score + s.visual_analysis?.score) / 3 || 0,
+    ];
+
+    if (radarChart) radarChart.destroy();
+
+    const datasets = [{
+      label: 'Latest',
+      data: toRadar(last),
+      borderColor: '#7c3aed',
+      backgroundColor: 'rgba(124,58,237,0.15)',
+      borderWidth: 2,
+      pointBackgroundColor: '#7c3aed',
+    }];
+
+    if (sessions.length > 1) {
+      datasets.push({
+        label: 'First',
+        data: toRadar(first),
+        borderColor: '#ec4899',
+        backgroundColor: 'rgba(236,72,153,0.08)',
+        borderWidth: 1.5,
+        borderDash: [4, 3],
+        pointBackgroundColor: '#ec4899',
+      });
+    }
+
+    radarChart = new Chart(document.getElementById('radarChart'), {
+      type: 'radar',
+      data: {
+        labels: ['Audio', 'Content', 'Visual', 'Pace', 'Overall'],
+        datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: '#9ca3af', font: { size: 11 }, boxWidth: 12, padding: 14 }
+          },
+          tooltip: {
+            backgroundColor: '#1e1b4b',
+            titleColor: '#c4b5fd',
+            bodyColor: '#fff',
+          }
+        },
+        scales: {
+          r: {
+            min: 0, max: 10,
+            grid:      { color: 'rgba(124,58,237,0.1)' },
+            angleLines:{ color: 'rgba(124,58,237,0.1)' },
+            pointLabels:{ color: '#4b5563', font: { size: 11, weight: '600' } },
+            ticks:{ display: false }
+          }
+        }
+      }
+    });
+  }
+
+  function renderSessionList() {
+    const list = document.getElementById('sessionList');
+    if (!sessions.length) return;
+
+    list.innerHTML = [...sessions].reverse().map((s, i) => {
+      const score = s.overall_score || 0;
+      const vs    = s.visual_analysis?.score  || 0;
+      const as    = s.audio_analysis?.score   || 0;
+      const cs    = s.content_analysis?.score || 0;
+      const c     = score >= 7.5 ? '#10b981' : score >= 5.5 ? '#f59e0b' : '#ef4444';
+      const name  = s.file_name || `Session ${sessions.length - i}`;
+      const date  = s.date ? new Date(s.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) : '–';
+
+      return `
+        <div class="session-item">
+          <div class="session-score-box" style="background:${c}18;color:${c}">
+            <span class="session-score-num">${score.toFixed(1)}</span>
+            <span class="session-score-denom">/10</span>
+          </div>
+          <div class="session-info">
+            <div class="session-file">${name}</div>
+            <div class="session-date">${date}</div>
+          </div>
+          <div class="session-bars">
+            <div class="mini-bar" style="height:${Math.max(as*2,4)}px;background:var(--pink);opacity:0.8" title="Audio: ${as.toFixed(1)}"></div>
+            <div class="mini-bar" style="height:${Math.max(cs*2,4)}px;background:var(--green);opacity:0.8" title="Content: ${cs.toFixed(1)}"></div>
+            <div class="mini-bar" style="height:${Math.max(vs*2,4)}px;background:var(--blue);opacity:0.8" title="Visual: ${vs.toFixed(1)}"></div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  const BADGES = [
+    { emoji: '🎯', name: 'First Analysis',   desc: 'Complete your first session',          earned: s => s.length >= 1 },
+    { emoji: '🔥', name: 'On a Roll',        desc: '3+ sessions completed',                earned: s => s.length >= 3 },
+    { emoji: '📈', name: 'Improving',        desc: 'Score improved across sessions',       earned: s => s.length >= 2 && s[s.length-1].overall_score > s[0].overall_score },
+    { emoji: '🎙️', name: 'Good Pace',       desc: 'WPM in ideal range (140–160)',         earned: s => s.some(x => { const wpm = x.audio_analysis?.detailed_metrics?.words_per_minute; return wpm >= 140 && wpm <= 160; }) },
+    { emoji: '🏆', name: 'High Achiever',    desc: 'Score 7.5+ in any session',            earned: s => s.some(x => x.overall_score >= 7.5) },
+    { emoji: '💎', name: 'Consistency Pro',  desc: '5+ sessions completed',                earned: s => s.length >= 5 },
+  ];
+
+  function renderBadges() {
+    document.getElementById('badgesGrid').innerHTML = BADGES.map(b => {
+      const ok = b.earned(sessions);
+      return `
+        <div class="badge-item ${ok ? 'earned' : 'locked'}">
+          <div class="badge-emoji">${b.emoji}</div>
+          <div class="badge-name">${b.name}</div>
+          <div class="badge-desc">${ok ? b.desc : '🔒 ' + b.desc}</div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Bootstrap ─────────────────────────────────────────────────────────────
+  loadSessions();
+
+  // Also load user from API
+  (async () => {
+    try {
+      const res = await fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${TOKEN}` } });
+      if (!res.ok) return;
+      const u = await res.json();
+      document.getElementById('sidebarName').textContent   = u.name  || u.email;
+      document.getElementById('sidebarEmail').textContent  = u.email || '';
+      document.getElementById('avatarInitial').textContent = (u.name || u.email || '?')[0].toUpperCase();
+    } catch(_) {}
+  })();
+</script>
+</body>
+</html>

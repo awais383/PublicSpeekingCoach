@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — OratoAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #7c3aed; --purple-dark: #5b21b6; --purple-light: #a78bfa;
+      --pink: #ec4899; --text-dark: #1e1b4b; --text-mid: #4b5563;
+      --text-muted: #9ca3af; --text-light: #6b7280;
+      --bg: #f8f4ff; --card: #ffffff;
+      --border: rgba(124,58,237,0.12);
+      --radius: 14px; --sidebar-w: 240px;
+      --green: #10b981; --red: #ef4444;
+    }
+
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-dark); min-height: 100vh; display: flex; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w); min-height: 100vh; position: fixed; top: 0; left: 0;
+      background: #1e1b4b; display: flex; flex-direction: column;
+      padding: 28px 0; z-index: 50;
+    }
+    .sidebar-logo { font-size: 1.4rem; font-weight: 800; color: #fff; padding: 0 24px 28px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 20px; }
+    .sidebar-logo span { color: var(--purple-light); }
+    .sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 0 12px; }
+    .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 10px; color: rgba(255,255,255,0.6); font-size: 0.88rem; font-weight: 500; text-decoration: none; transition: all 0.2s; }
+    .sidebar-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .sidebar-link.active { background: rgba(124,58,237,0.35); color: #fff; font-weight: 600; }
+    .sidebar-link .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 20px 12px 0; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 12px; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 8px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--purple); color: #fff; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+    .sidebar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .sidebar-user-name { font-size: 0.85rem; font-weight: 600; color: #fff; }
+    .sidebar-user-email { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+    .sidebar-signout { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; color: rgba(255,255,255,0.5); font-size: 0.83rem; cursor: pointer; transition: all 0.2s; }
+    .sidebar-signout:hover { background: rgba(239,68,68,0.15); color: #fca5a5; }
+
+    /* ── Main ── */
+    .app-main { margin-left: var(--sidebar-w); flex: 1; padding: 40px 48px; min-height: 100vh; max-width: calc(100vw - var(--sidebar-w)); }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .page-header p { color: var(--text-light); font-size: 0.93rem; }
+
+    /* ── Cards ── */
+    .card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: 0 4px 20px rgba(124,58,237,0.06); }
+
+    /* ── Profile Picture ── */
+    .pic-wrap {
+      position: relative; width: 110px; height: 110px; margin: 0 auto 20px;
+    }
+    .profile-pic {
+      width: 110px; height: 110px; border-radius: 50%; object-fit: cover;
+      border: 3px solid rgba(124,58,237,0.2);
+      background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(236,72,153,0.08));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; font-weight: 800; color: var(--purple);
+      overflow: hidden;
+    }
+    .profile-pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .pic-upload-btn {
+      position: absolute; bottom: 4px; right: 4px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--purple); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; border: 2px solid #fff;
+      font-size: 0.75rem; transition: background 0.2s;
+    }
+    .pic-upload-btn:hover { background: var(--purple-dark); }
+    #picInput { display: none; }
+
+    /* ── Form ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.83rem; font-weight: 600; color: var(--text-dark); }
+    .form-input {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #e5e7eb; border-radius: 10px;
+      font-size: 0.9rem; font-family: inherit; color: var(--text-dark);
+      background: #fafafa; outline: none; transition: all 0.2s;
+    }
+    .form-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); background: #fff; }
+    .form-input:disabled { background: #f3f4f6; color: var(--text-muted); cursor: not-allowed; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 20px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: all 0.2s; }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; box-shadow: 0 4px 14px rgba(124,58,237,0.3); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .btn-outline { background: transparent; border: 1.5px solid #e5e7eb; color: var(--text-mid); }
+    .btn-outline:hover { border-color: var(--purple); color: var(--purple); }
+    .btn-danger { background: transparent; border: 1.5px solid #fecaca; color: #dc2626; }
+    .btn-danger:hover { background: #fef2f2; }
+
+    /* ── Alert ── */
+    .alert { padding: 12px 16px; border-radius: 10px; font-size: 0.875rem; font-weight: 500; display: none; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .alert.show { display: flex; }
+    .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; }
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+
+    /* ── Spinner ── */
+    .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Stats row ── */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; box-shadow: 0 4px 20px rgba(124,58,237,0.06); }
+    .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--purple); line-height: 1; margin-bottom: 4px; }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+
+    /* ── Section header ── */
+    .section-title { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #f3f4f6; }
+
+    /* ── Password strength ── */
+    .pw-strength { margin-top: 6px; }
+    .pw-bar { height: 4px; border-radius: 4px; background: #e5e7eb; overflow: hidden; margin-bottom: 4px; }
+    .pw-fill { height: 100%; border-radius: 4px; width: 0%; transition: width 0.3s, background 0.3s; }
+    .pw-label { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* ── Upload overlay ── */
+    .pic-uploading { position: absolute; inset: 0; border-radius: 50%; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; }
+    .pic-uploading.show { display: flex; }
+    .pic-uploading .mini-spin { width: 22px; height: 22px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .app-main { margin-left: 0; padding: 24px 16px; max-width: 100vw; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 500px) {
+      .stats-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">Orato<span>AI</span></div>
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="sidebar-link"><span class="icon">🏠</span><span>Dashboard</span></a>
+    <a href="/upload" class="sidebar-link"><span class="icon">🎙️</span><span>Analyse Speech</span></a>
+    <a href="/progress" class="sidebar-link"><span class="icon">📊</span><span>History</span></a>
+    <a href="/profile" class="sidebar-link active"><span class="icon">👤</span><span>Profile</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebarAvatar">?</div>
+      <div>
+        <div class="sidebar-user-name" id="sidebarName">…</div>
+        <div class="sidebar-user-email" id="sidebarEmail"></div>
+      </div>
+    </div>
+    <div class="sidebar-signout" id="signoutBtn">⬡ <span>Sign Out</span></div>
+  </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="app-main">
+  <div class="page-header">
+    <h1>My Profile</h1>
+    <p>Manage your account details and preferences</p>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-error" id="alertError">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="alertErrorMsg">Something went wrong.</span>
+  </div>
+  <div class="alert alert-success" id="alertSuccess">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="alertSuccessMsg">Saved successfully!</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" id="statSessions">—</div>
+      <div class="stat-label">Total Sessions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statAvgScore">—</div>
+      <div class="stat-label">Avg. Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="statMember">—</div>
+      <div class="stat-label">Member Since</div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;">
+
+    <!-- Left: Avatar + basic info -->
+    <div class="card" style="text-align:center;">
+      <div class="pic-wrap">
+        <div class="profile-pic" id="profilePicEl">
+          <span id="profileInitial">?</span>
+        </div>
+        <div class="pic-uploading" id="picUploading">
+          <div class="mini-spin"></div>
+        </div>
+        <div class="pic-upload-btn" id="picUploadBtn" title="Change photo">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <input type="file" id="picInput" accept="image/png,image/jpeg,image/gif"/>
+      </div>
+      <h2 id="displayName" style="font-size:1.15rem; font-weight:800; margin-bottom:4px;">…</h2>
+      <p id="displayEmail" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:4px;">…</p>
+      <p id="displayUsername" style="font-size:0.8rem; color:var(--purple); font-weight:600;">…</p>
+    </div>
+
+    <!-- Right: Edit form -->
+    <div class="card">
+      <div class="section-title">Personal Information</div>
+      <div class="form-grid" style="margin-bottom:20px;">
+        <div class="form-group">
+          <label for="firstNameInput">First Name</label>
+          <input type="text" id="firstNameInput" class="form-input" placeholder="John"/>
+        </div>
+        <div class="form-group">
+          <label for="lastNameInput">Last Name</label>
+          <input type="text" id="lastNameInput" class="form-input" placeholder="Doe"/>
+        </div>
+        <div class="form-group full">
+          <label for="usernameInput">Username</label>
+          <input type="text" id="usernameInput" class="form-input" placeholder="johndoe"/>
+        </div>
+        <div class="form-group full">
+          <label>Email Address</label>
+          <input type="email" class="form-input" id="emailDisplay" disabled/>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="saveProfileBtn" style="width:100%;">
+        <div class="spinner" id="saveSpinner"></div>
+        <span id="saveBtnText">Save Changes</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Change Password -->
+  <div class="card" style="margin-top:24px;">
+    <div class="section-title">Change Password</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="currentPw">Current Password</label>
+        <input type="password" id="currentPw" class="form-input" placeholder="Enter current password"/>
+      </div>
+      <div class="form-group">
+        <label for="newPw">New Password</label>
+        <input type="password" id="newPw" class="form-input" placeholder="Min. 8 characters"/>
+        <div class="pw-strength" id="pwStrength" style="display:none;">
+          <div class="pw-bar"><div class="pw-fill" id="pwFill"></div></div>
+          <span class="pw-label" id="pwLabel">Weak</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="confirmPw">Confirm New Password</label>
+        <input type="password" id="confirmPw" class="form-input" placeholder="Repeat new password"/>
+      </div>
+    </div>
+    <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="changePwBtn">
+        <div class="spinner" id="pwSpinner"></div>
+        <span id="pwBtnText">Update Password</span>
+      </button>
+      <button class="btn btn-outline" id="clearPwBtn">Clear</button>
+    </div>
+  </div>
+
+  <!-- Danger Zone -->
+  <div class="card" style="margin-top:24px; border-color:#fecaca;">
+    <div class="section-title" style="color:#dc2626; border-color:#fecaca;">Danger Zone</div>
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div>
+        <p style="font-size:0.88rem; font-weight:600; color:var(--text-dark); margin-bottom:3px;">Delete Account</p>
+        <p style="font-size:0.82rem; color:var(--text-muted);">Permanently delete your account and all data. This cannot be undone.</p>
+      </div>
+      <button class="btn btn-danger" id="deleteAccBtn">Delete Account</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const API_BASE = 'http://127.0.0.1:8000/api';
+
+  // ── Auth helpers ─────────────────────────────────────────────
+  function getToken() { return localStorage.getItem('access_token'); }
+  function getUser()  { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } }
+  function saveUser(u) { localStorage.setItem('user', JSON.stringify(u)); }
+
+  function requireAuth() {
+    if (!getToken()) { window.location.href = '/login'; return false; }
+    return true;
+  }
+
+  function logout() {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  }
+
+  function authHeaders(json = true) {
+    const h = { 'Authorization': `Bearer ${getToken()}` };
+    if (json) h['Content-Type'] = 'application/json';
+    return h;
+  }
+
+  // ── Alert helpers ─────────────────────────────────────────────
+  function showAlert(type, msg) {
+    document.getElementById('alertError').classList.remove('show');
+    document.getElementById('alertSuccess').classList.remove('show');
+    if (type === 'error') {
+      document.getElementById('alertErrorMsg').textContent = msg;
+      document.getElementById('alertError').classList.add('show');
+    } else {
+      document.getElementById('alertSuccessMsg').textContent = msg;
+      document.getElementById('alertSuccess').classList.add('show');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      document.getElementById('alertError').classList.remove('show');
+      document.getElementById('alertSuccess').classList.remove('show');
+    }, 4000);
+  }
+
+  // ── Populate UI with user data ────────────────────────────────
+  function populateUI(user) {
+    const name  = user.full_name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || '?';
+    const email = user.email || '';
+    const init  = name[0]?.toUpperCase() || '?';
+
+    // Sidebar
+    document.getElementById('sidebarName').textContent  = name;
+    document.getElementById('sidebarEmail').textContent = email;
+    const sa = document.getElementById('sidebarAvatar');
+    if (user.profile_pic_url) {
+      sa.innerHTML = `<img src="${user.profile_pic_url}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>`;
+    } else {
+      sa.textContent = init;
+    }
+
+    // Profile card
+    document.getElementById('displayName').textContent     = name;
+    document.getElementById('displayEmail').textContent    = email;
+    document.getElementById('displayUsername').textContent = user.username ? `@${user.username}` : '';
+
+    const picEl = document.getElementById('profilePicEl');
+    if (user.profile_pic_url) {
+      picEl.innerHTML = `<img src="${user.profile_pic_url}" alt="profile"/>`;
+    } else {
+      picEl.innerHTML = `<span id="profileInitial">${init}</span>`;
+    }
+
+    // Form
+    document.getElementById('firstNameInput').value = user.first_name || '';
+    document.getElementById('lastNameInput').value  = user.last_name  || '';
+    document.getElementById('usernameInput').value  = user.username   || '';
+    document.getElementById('emailDisplay').value   = email;
+  }
+
+  // ── Load profile from API ─────────────────────────────────────
+  async function loadProfile() {
+    try {
+      const res = await fetch(`${API_BASE}/profile/me`, { headers: authHeaders() });
+      if (res.status === 401) { logout(); return; }
+      if (!res.ok) throw new Error('Failed to load profile');
+      const user = await res.json();
+      saveUser(user);
+      populateUI(user);
+    } catch (err) {
+      // Fallback to cached user
+      const cached = getUser();
+      if (cached) populateUI(cached);
+      else showAlert('error', 'Could not load profile. Please refresh.');
+    }
+  }
+
+  // ── Load session stats ────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const res = await fetch(`${API_BASE}/sessions/history`, { headers: authHeaders() });
+      if (!res.ok) return;
+      const sessions = await res.json();
+      document.getElementById('statSessions').textContent = sessions.length || 0;
+      if (sessions.length > 0) {
+        const scores = sessions.filter(s => s.score != null).map(s => s.score);
+        const avg = scores.length ? (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1) : '—';
+        document.getElementById('statAvgScore').textContent = avg;
+      } else {
+        document.getElementById('statAvgScore').textContent = '—';
+      }
+    } catch { /* ignore */ }
+  }
+
+  // Member since from JWT or user
+  function setMemberSince() {
+    const token = getToken();
+    if (!token) return;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (payload.iat) {
+        const d = new Date(payload.iat * 1000);
+        document.getElementById('statMember').textContent =
+          d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      }
+    } catch { document.getElementById('statMember').textContent = '—'; }
+  }
+
+  // ── Save profile ──────────────────────────────────────────────
+  document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+    const btn     = document.getElementById('saveProfileBtn');
+    const spinner = document.getElementById('saveSpinner');
+    const text    = document.getElementById('saveBtnText');
+
+    const first    = document.getElementById('firstNameInput').value.trim();
+    const last     = document.getElementById('lastNameInput').value.trim();
+    const username = document.getElementById('usernameInput').value.trim();
+
+    if (!first || !last) { showAlert('error', 'First name and last name are required.'); return; }
+    if (!username)        { showAlert('error', 'Username is required.'); return; }
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    text.textContent = 'Saving…';
+
+    try {
+      const res = await fetch(`${API_BASE}/profile/me`, {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify({ first_name: first, last_name: last, username })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Failed to save profile');
+
+      saveUser(data.user);
+      populateUI(data.user);
+      showAlert('success', 'Profile updated successfully!');
+    } catch (err) {
+      showAlert('error', err.message);
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      text.textContent = 'Save Changes';
+    }
+  });
+
+  // ── Profile picture upload ────────────────────────────────────
+  document.getElementById('picUploadBtn').addEventListener('click', () => {
+    document.getElementById('picInput').click();
+  });
+
+  document.getElementById('picInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const allowed = ['image/png','image/jpeg','image/gif'];
+    if (!allowed.includes(file.type)) { showAlert('error', 'Please select a PNG, JPG, or GIF image.'); return; }
+    if (file.size > 5 * 1024 * 1024)  { showAlert('error', 'Image must be under 5MB.'); return; }
+
+    const overlay = document.getElementById('picUploading');
+    overlay.classList.add('show');
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch(`${API_BASE}/profile/picture`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${getToken()}` },
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Upload failed');
+
+      // Update UI with new picture
+      const user = getUser() || {};
+      user.profile_pic_url = data.profile_pic_url;
+      saveUser(user);
+      populateUI(user);
+      showAlert('success', 'Profile picture updated!');
+    } catch (err) {
+      showAlert('error', err.message);
+    } finally {
+      overlay.classList.remove('show');
+      e.target.value = '';
+    }
+  });
+
+  // ── Password strength meter ───────────────────────────────────
+  document.getElementById('newPw').addEventListener('input', function() {
+    const val = this.value;
+    const wrap = document.getElementById('pwStrength');
+    const fill = document.getElementById('pwFill');
+    const label = document.getElementById('pwLabel');
+    if (!val) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w:'25%', c:'#ef4444', l:'Weak'   },
+      { w:'50%', c:'#f59e0b', l:'Fair'   },
+      { w:'75%', c:'#3b82f6', l:'Good'   },
+      { w:'100%',c:'#10b981', l:'Strong' },
+    ];
+    const lvl = levels[score - 1] || levels[0];
+    fill.style.width = lvl.w; fill.style.background = lvl.c;
+    label.textContent = lvl.l; label.style.color = lvl.c;
+  });
+
+  // ── Change password ───────────────────────────────────────────
+  document.getElementById('changePwBtn').addEventListener('click', async () => {
+    const currentPw = document.getElementById('currentPw').value;
+    const newPw     = document.getElementById('newPw').value;
+    const confirmPw = document.getElementById('confirmPw').value;
+
+    if (!currentPw)           { showAlert('error', 'Enter your current password.'); return; }
+    if (newPw.length < 8)     { showAlert('error', 'New password must be at least 8 characters.'); return; }
+    if (newPw !== confirmPw)  { showAlert('error', 'New passwords do not match.'); return; }
+
+    const btn     = document.getElementById('changePwBtn');
+    const spinner = document.getElementById('pwSpinner');
+    const text    = document.getElementById('pwBtnText');
+    btn.disabled = true; spinner.style.display = 'block'; text.textContent = 'Updating…';
+
+    try {
+      const res = await fetch(`${API_BASE}/profile/change-password`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ current_password: currentPw, new_password: newPw })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Failed to update password');
+      showAlert('success', 'Password updated successfully!');
+      document.getElementById('currentPw').value = '';
+      document.getElementById('newPw').value = '';
+      document.getElementById('confirmPw').value = '';
+      document.getElementById('pwStrength').style.display = 'none';
+    } catch (err) {
+      showAlert('error', err.message);
+    } finally {
+      btn.disabled = false; spinner.style.display = 'none'; text.textContent = 'Update Password';
+    }
+  });
+
+  document.getElementById('clearPwBtn').addEventListener('click', () => {
+    ['currentPw','newPw','confirmPw'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('pwStrength').style.display = 'none';
+  });
+
+  // ── Delete account ────────────────────────────────────────────
+  document.getElementById('deleteAccBtn').addEventListener('click', () => {
+    if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+      if (confirm('This will permanently delete all your data. Confirm?')) {
+        // Call delete endpoint then logout
+        fetch(`${API_BASE}/profile/me`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        }).finally(() => logout());
+      }
+    }
+  });
+
+  // ── Sign out ──────────────────────────────────────────────────
+  document.getElementById('signoutBtn').addEventListener('click', logout);
+
+  // ── Init ─────────────────────────────────────────────────────
+  requireAuth();
+  loadProfile();
+  loadStats();
+  setMemberSince();
+</script>
+</body>
+</html>
